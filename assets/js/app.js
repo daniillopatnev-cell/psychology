@@ -129,7 +129,10 @@
 
   /* ================= account / server ================= */
   var API = String(CFG.api || '').replace(/\/$/, '');
-  var auth = { available: false, user: null, cat: false };
+  // mode: 'server' — свой сервер с аккаунтами; 'claude' — сайт открыт внутри Claude (вход через аккаунт Claude);
+  // 'claude-wait' — ждём ответа Claude; 'claude-out' — внутри Claude, но читатель не вошёл; null — входа нет
+  var auth = { available: false, user: null, cat: false, mode: null };
+  var userName = function () { return (auth.user && auth.user.name) || P('account.claudeNoName'); };
 
   function api(method, path, body) {
     var opts = { method: method, credentials: 'include', headers: { 'Accept': 'application/json' } };
@@ -164,6 +167,11 @@
   }
   function remote(method, path, body) {
     if (!auth.user) return;
+    if (auth.mode === 'claude') {
+      if (path === '/api/me/tests') addRecent(body);
+      if (path === '/api/me' && !(body && 'last' in body)) return;   // тема и язык остаются в браузере
+      return cloudSave();
+    }
     api(method, path, body).catch(function (e) {
       if (e.status === 401) { auth.user = null; renderShell(); }
       toast(P('account.errors.' + (e.message === 'network' ? 'network' : e.status === 401 ? 'unauthorized' : 'server')));
@@ -174,7 +182,7 @@
     if (location.protocol === 'file:' || CFG.api === false) return Promise.resolve();   // сервера нет — только браузер
     return api('GET', '/api/session').then(function (res) {
       if (!res || !('user' in res)) return;   // ответил не наш сервер
-      auth.available = true;
+      auth.available = true; auth.mode = 'server';
       auth.cat = !!res.cat;
       if (!res.user) return;
       auth.user = res.user;
@@ -182,6 +190,106 @@
       if (res.user.theme && res.user.theme !== currentTheme()) setTheme(res.user.theme, true);
       if (res.user.lang && PSY.languages.indexOf(res.user.lang) !== -1) { lang = res.user.lang; store.set('lang', lang); }
     }, function () { /* статический хостинг: аккаунтов нет */ });
+  }
+
+  /* ================= вход через Claude =================
+     Когда сайт открыт как артефакт в Claude, читатель уже вошёл в свой аккаунт Claude.
+     Прогресс хранится в его личной папке data/users/<id>/ — её не видит никто, кроме него самого. */
+  var cloud = { ref: null, saving: false, again: false, timer: 0, sync: '' };
+  var isStr = function (x) { return typeof x === 'string' && x.length < 200; };
+  var strs = function (a) { return Array.isArray(a) ? uniq(a.filter(isStr)).slice(0, 2000) : []; };
+  function normState(st) {
+    st = st && typeof st === 'object' ? st : {};
+    var b = st.bookmarks && typeof st.bookmarks === 'object' ? st.bookmarks : {};
+    var tests = {};
+    if (st.tests && typeof st.tests === 'object') Object.keys(st.tests).forEach(function (k) {
+      var v = st.tests[k];
+      if (CORE.tests[k] && typeof v === 'number' && v >= 0 && v <= CORE.tests[k].length) tests[k] = Math.round(v);
+    });
+    var recent = Array.isArray(st.recent) ? st.recent.filter(function (r) {
+      return r && CORE.tests[r.s] && typeof r.score === 'number' && typeof r.total === 'number' && typeof r.at === 'number';
+    }).slice(0, 10) : [];
+    return { read: strs(st.read), bookmarks: { t: strs(b.t), a: strs(b.a), g: strs(b.g) }, tests: tests, last: isStr(st.last) ? st.last : null, recent: recent };
+  }
+  function cloudState() { return normState(Object.assign({}, localState(), { recent: store.get('recent', []) })); }
+  function mergeState(a, b) {
+    if (!b) return a;
+    var tests = Object.assign({}, b.tests);
+    Object.keys(a.tests).forEach(function (k) { if (tests[k] == null || a.tests[k] > tests[k]) tests[k] = a.tests[k]; });
+    var seen = {}, recent = a.recent.concat(b.recent).filter(function (r) {
+      var k = r.s + ':' + r.at; if (seen[k]) return false; seen[k] = 1; return true;
+    }).sort(function (x, y) { return y.at - x.at; }).slice(0, 10);
+    return {
+      read: uniq(b.read.concat(a.read)),
+      bookmarks: { t: uniq(a.bookmarks.t.concat(b.bookmarks.t)), a: uniq(a.bookmarks.a.concat(b.bookmarks.a)), g: uniq(a.bookmarks.g.concat(b.bookmarks.g)) },
+      tests: tests, last: a.last || b.last, recent: recent
+    };
+  }
+  function addRecent(b) {
+    var list = store.get('recent', []);
+    list.unshift({ s: b.section, score: b.score, total: b.total, at: Date.now() });
+    store.set('recent', list.slice(0, 10));
+  }
+  function setSync(st) {
+    cloud.sync = st;
+    var el = $('#sync-status');
+    if (el) { el.textContent = P('account.sync.' + st); el.className = 'sync ' + st; }
+  }
+  // запись — не чаще одной за раз и только после паузы в изменениях
+  function cloudSave(now) {
+    var meta = store.get('cloud', {}); meta.dirty = true; store.set('cloud', meta);
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(cloudWrite, now ? 0 : 1200);
+    setSync('saving');
+  }
+  function cloudWrite(retry) {
+    if (!cloud.ref) return;
+    if (cloud.saving) { cloud.again = true; return; }
+    cloud.saving = true; cloud.again = false;
+    cloud.ref.set(cloudState()).then(function () {
+      cloud.saving = false;
+      if (cloud.again) return cloudWrite();
+      var meta = store.get('cloud', {}); meta.dirty = false; store.set('cloud', meta);
+      setSync('ok');
+    }, function (e) {
+      cloud.saving = false;
+      if (e && e.code === 'unavailable' && !retry) return setTimeout(function () { cloudWrite(true); }, 1000 + Math.random() * 2000);
+      setSync('error');
+    });
+  }
+  function refreshAccount(full) {
+    if (!M) return;
+    renderShell();
+    if (full || lastPath === '/account' || lastPath === '/bookmarks') render(true);
+  }
+  function claudeConnect() {
+    if (!(window.claude && typeof claude.use === 'function') || auth.mode === 'server') return;
+    auth.mode = 'claude-wait';
+    Promise.all([claude.use('user'), claude.use('db')]).then(function (r) {
+      var u = r[0], db = r[1];
+      if (!u) { auth.mode = null; return refreshAccount(); }
+      return u.me().then(function (me) {
+        if (!me || !me.id || !db) { auth.mode = 'claude-out'; return refreshAccount(); }
+        cloud.ref = db.collection('data/users/' + me.id).doc('progress');
+        auth.mode = 'claude'; auth.available = true;
+        auth.user = { name: me.name || '', avatar: me.avatarUrl || '' };
+        setSync('loading');
+        refreshAccount();
+        var timer;
+        return Promise.race([cloud.ref.get(), new Promise(function (res, rej) { timer = setTimeout(function () { rej({ code: 'timeout' }); }, 10000); })]).then(function (snap) {
+          clearTimeout(timer);
+          var remoteSt = snap.exists ? normState(snap.data()) : null;
+          var meta = store.get('cloud', {});
+          // этот браузер уже синхронизирован и ничего не менял — верим хранилищу (так удаления с других устройств не возвращаются)
+          var merged = remoteSt && meta.id === me.id && !meta.dirty ? remoteSt : mergeState(cloudState(), remoteSt);
+          applyState(merged);
+          store.set('recent', merged.recent);
+          store.set('cloud', { id: me.id, dirty: false });
+          if (!remoteSt || JSON.stringify(remoteSt) !== JSON.stringify(cloudState())) cloudSave(true); else setSync('ok');
+          refreshAccount(true);
+        }, function () { clearTimeout(timer); setSync('error'); });
+      });
+    }).catch(function () { if (auth.mode === 'claude-wait') auth.mode = null; refreshAccount(); });
   }
 
   /* ================= toggles ================= */
@@ -751,7 +859,7 @@
     var gs = bm.g.map(function (id) { return G[id]; }).filter(Boolean);
     var reads = readList.filter(function (id) { return T[id]; });
     var total = ts.length + as.length + gs.length;
-    var note = auth.user ? tt('bookmarks.synced', { name: '<b>' + esc(auth.user.name) + '</b>' })
+    var note = auth.user ? tt('bookmarks.synced', { name: '<b>' + esc(userName()) + '</b>' })
       : auth.available ? tt('bookmarks.local', { link: '<a href="#/account">' + tt('bookmarks.localLink') + '</a>' })
         : tt('bookmarks.localOnly');
 
@@ -890,8 +998,67 @@
     });
   }
 
+  function statGrid() {
+    var bmCount = bm.t.length + bm.a.length + bm.g.length;
+    var tKeys = Object.keys(scores).filter(function (k) { return M.tests[k]; });
+    var avg = tKeys.length ? Math.round(tKeys.reduce(function (acc, k) { return acc + scores[k] / M.tests[k].length; }, 0) / tKeys.length * 100) : 0;
+    return '<div class="stat-grid">' +
+      '<div><b>' + readList.length + '</b><span>' + tt('account.stats.read') + '</span></div>' +
+      '<div><b>' + bmCount + '</b><span>' + tt('account.stats.bookmarks') + '</span></div>' +
+      '<div><b>' + tKeys.length + '</b><span>' + tt('account.stats.tests') + '</span></div>' +
+      '<div><b>' + avg + '%</b><span>' + tt('account.stats.avg') + '</span></div></div>';
+  }
+  function recentHtml(rows) {
+    rows = rows.filter(function (r) { return S[r.section]; });
+    return rows.length ? '<ul class="works">' + rows.map(function (r) {
+      var d = new Date(r.taken_at).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+      return '<li class="recent-row"><a href="#/test/' + r.section + '">' + esc(S[r.section].title) + '</a><span>' + r.score + ' / ' + r.total + '</span><small>' + esc(d) + '</small></li>';
+    }).join('') + '</ul>' : '<p class="muted">' + tt('account.noTests') + '</p>';
+  }
+  function userAva(cls) {
+    if (auth.user && auth.user.avatar) return '<span class="' + cls + ' pic" aria-hidden="true"><img src="' + esc(auth.user.avatar) + '" alt="" /></span>';
+    return '<span class="' + cls + '" aria-hidden="true">' + esc(userName()[0].toLocaleUpperCase(lang)) + '<i>.</i></span>';
+  }
+  function claudeAccount(base) {
+    var recent = store.get('recent', []).map(function (r) { return { section: r.s, score: r.score, total: r.total, taken_at: r.at }; });
+    base.html = '<div class="page">' + crumbs([home(), [P('account.title')]]) +
+      '<div class="author-hero">' + userAva('ava big-ava') + '<div>' +
+      '<div class="kicker">' + tt('account.claudeKicker') + '</div>' +
+      head(tt('account.welcome', { name: esc(userName()) }), tt('account.claudeText')) +
+      '<p class="sync-line"><span id="sync-status" class="sync ' + cloud.sync + '">' + (cloud.sync ? tt('account.sync.' + cloud.sync) : '') + '</span></p></div></div>' +
+      statGrid() +
+      '<div class="cols"><div>' +
+      '<h2 class="h2">' + tt('account.recentTests') + '</h2><div class="recent">' + recentHtml(recent) + '</div>' +
+      '</div><aside class="aside">' +
+      '<section class="panel"><h4>' + tt('account.claudeHowTitle') + '</h4><p class="muted small">' + tt('account.claudeHow') + '</p></section>' +
+      '<section class="panel danger"><h4>' + tt('account.claudeResetTitle') + '</h4><p class="muted small">' + tt('account.claudeResetText') + '</p>' +
+      '<div class="btn-row"><button class="btn danger-btn" id="cloud-reset">' + tt('account.claudeReset') + '</button></div></section>' +
+      '</aside></div></div>';
+    base.after = function () {
+      $('#cloud-reset').addEventListener('click', function () {
+        if (!window.confirm(P('account.claudeResetConfirm'))) return;
+        clearLocal(); store.set('recent', []);
+        cloudSave(true);
+        toast(P('account.claudeResetDone'));
+        render(true);
+      });
+    };
+    return base;
+  }
+
   function viewAccount(m, q) {
     var base = { nav: 'account', sub: P('account.subtitle'), title: P('account.title') };
+    if (auth.mode === 'claude-wait') {
+      base.html = '<div class="page">' + crumbs([home(), [P('account.title')]]) + head(tt('account.title')) +
+        '<p class="muted">' + tt('account.claudeLoading') + '</p></div>';
+      return base;
+    }
+    if (auth.mode === 'claude-out') {
+      base.html = '<div class="page">' + crumbs([home(), [P('account.title')]]) + head(tt('account.title')) +
+        empty(tt('account.claudeOutTitle'), tt('account.claudeOutText'), '#/bookmarks', tt('nav.bookmarks')) + '</div>';
+      return base;
+    }
+    if (auth.mode === 'claude') return claudeAccount(base);
     if (!auth.available) {
       base.html = '<div class="page">' + crumbs([home(), [P('account.title')]]) + head(tt('account.title')) +
         empty(tt('account.offlineTitle'), tt('account.offlineText'), '#/bookmarks', tt('nav.bookmarks')) + '</div>';
@@ -928,20 +1095,13 @@
     }
 
     var u = auth.user;
-    var bmCount = bm.t.length + bm.a.length + bm.g.length;
-    var tKeys = Object.keys(scores).filter(function (k) { return M.tests[k]; });
-    var avg = tKeys.length ? Math.round(tKeys.reduce(function (acc, k) { return acc + scores[k] / M.tests[k].length; }, 0) / tKeys.length * 100) : 0;
     var since = new Date(u.created_at).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
     base.html = '<div class="page">' + crumbs([home(), [P('account.title')]]) +
       '<div class="author-hero"><span class="ava big-ava" aria-hidden="true">' + esc((u.name || '?')[0].toLocaleUpperCase(lang)) + '<i>.</i></span><div>' +
       '<div class="kicker">' + tt('account.since', { date: esc(since) }) + '</div>' +
       head(tt('account.welcome', { name: esc(u.name) }), esc(u.email)) +
       '<div class="btn-row"><button class="btn ghost" id="logout">' + ic.out + ' ' + tt('account.logout') + '</button></div></div></div>' +
-      '<div class="stat-grid">' +
-      '<div><b>' + readList.length + '</b><span>' + tt('account.stats.read') + '</span></div>' +
-      '<div><b>' + bmCount + '</b><span>' + tt('account.stats.bookmarks') + '</span></div>' +
-      '<div><b>' + tKeys.length + '</b><span>' + tt('account.stats.tests') + '</span></div>' +
-      '<div><b>' + avg + '%</b><span>' + tt('account.stats.avg') + '</span></div></div>' +
+      statGrid() +
       '<div class="cols"><div>' +
       '<h2 class="h2">' + tt('account.recentTests') + '</h2><div id="recent" class="recent"><p class="muted">' + tt('loading') + '</p></div>' +
       '</div><aside class="aside">' +
@@ -982,11 +1142,7 @@
       var box = $('#recent');
       api('GET', '/api/me/tests').then(function (res) {
         if (!box.isConnected) return;
-        var rows = (res.results || []).filter(function (r) { return S[r.section]; });
-        box.innerHTML = rows.length ? '<ul class="works">' + rows.map(function (r) {
-          var d = new Date(r.taken_at).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
-          return '<li class="recent-row"><a href="#/test/' + r.section + '">' + esc(S[r.section].title) + '</a><span>' + r.score + ' / ' + r.total + '</span><small>' + esc(d) + '</small></li>';
-        }).join('') + '</ul>' : '<p class="muted">' + tt('account.noTests') + '</p>';
+        box.innerHTML = recentHtml(res.results || []);
       }, function () { if (box.isConnected) box.innerHTML = '<p class="muted">' + tt('account.errors.network') + '</p>'; });
     };
     return base;
@@ -1048,7 +1204,6 @@
   /* ================= shell (тексты вне страницы) ================= */
   function renderShell() {
     document.documentElement.lang = lang;
-    var logo = $('.logo'); if (logo && logo.firstChild) logo.firstChild.nodeValue = P('logo');
     $$('[data-t]').forEach(function (el) { el.textContent = P(el.getAttribute('data-t')); });
     $$('[data-t-ph]').forEach(function (el) { el.setAttribute('placeholder', P(el.getAttribute('data-t-ph'))); });
     $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', P(el.getAttribute('data-t-aria'))); });
@@ -1059,10 +1214,19 @@
       b.setAttribute('aria-pressed', on);
       b.title = PSY.i18n[b.getAttribute('data-lang')] ? PSY.i18n[b.getAttribute('data-lang')].ui.langName : b.textContent;
     });
-    var acc = $('#nav-account');
-    acc.hidden = !auth.available;
-    $('#nav-account-label').textContent = auth.user ? auth.user.name.split(' ')[0] : P('nav.login');
-    $('#nav-ava').innerHTML = auth.user ? '<b>' + esc(auth.user.name[0].toLocaleUpperCase(lang)) + '</b>' : ic.login;
+    // вход виден всегда: без сервера и без Claude страница аккаунта объясняет, как его включить
+    var label = auth.user ? (auth.user.name ? auth.user.name.split(' ')[0] : P('nav.account')) : P('nav.login');
+    var avaHtml = !auth.user ? ic.login
+      : auth.user.avatar ? '<img src="' + esc(auth.user.avatar) + '" alt="" />'
+        : '<b>' + esc(userName()[0].toLocaleUpperCase(lang)) + '</b>';
+    $('#nav-account').hidden = false;
+    $('#nav-account-label').textContent = label;
+    $('#nav-ava').innerHTML = avaHtml;
+    var top = $('#top-account');
+    top.classList.toggle('in', !!auth.user);
+    top.setAttribute('aria-label', auth.user ? P('nav.account') + ': ' + userName() : P('nav.login'));
+    $('#top-account-label').textContent = label;
+    $('#top-ava').innerHTML = avaHtml;
     updateThemeBtn();
   }
 
@@ -1167,7 +1331,7 @@
     tt: tt, P: P, esc: esc, norm: norm, count: count, years: years,
     isRead: isRead,
     readCount: function () { return readList.length; },
-    auth: function () { return { available: auth.available, user: auth.user, cat: auth.cat }; },
+    auth: function () { return { available: auth.available, user: auth.user, cat: auth.cat, mode: auth.mode }; },
     api: api,
     search: search
   };
@@ -1180,6 +1344,7 @@
       return loadLang(lang);
     });
   }).then(function () {
+    claudeConnect();   // внутри Claude: вход через аккаунт Claude (ответ придёт позже)
     build(); renderShell(); render();
     document.dispatchEvent(new CustomEvent('psy:ready'));
   }, function (e) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Пятно — карта психологии</title>
+<title>Mindly — карта психологии</title>
 <meta name="description" content="Карта психологии: все разделы, темы, авторы, словарь терминов, тесты и книги. Бесплатно и без курсов." />
 <meta name="theme-color" content="#fbfbf9" />
 <script>
@@ -15,7 +15,8 @@
     document.documentElement.setAttribute('data-theme', t);
   })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbfbf9'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='40' fill='%23111'%3E%D0%9F.%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/png" href="assets/img/mindly-favicon.png" />
+<link rel="apple-touch-icon" href="assets/img/mindly-icon.webp" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -25,7 +26,7 @@
 <div class="app">
 
   <aside class="side" data-t-aria="navLabel" aria-label="Основная навигация">
-    <a class="logo serif" href="#/" data-t-aria="homeLabel" aria-label="Пятно — на главную">П<span>.</span></a>
+    <a class="logo" href="#/" data-t-aria="homeLabel" aria-label="Mindly — на главную"><span class="logo-mark"><img src="assets/img/mindly-brain.webp" alt="" width="40" height="32" /></span></a>
     <nav class="nav" id="nav">
       <a href="#/" data-nav="map">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 9v3M12 12l-5 4M12 12l5 4"/></svg>
@@ -55,7 +56,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>
         <span data-t="nav.bookmarks">Закладки</span>
       </a>
-      <a href="#/account" data-nav="account" id="nav-account" hidden>
+      <a href="#/account" data-nav="account" id="nav-account">
         <span class="nav-ava" id="nav-ava" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H4"/></svg></span>
         <span id="nav-account-label">Войти</span>
       </a>
@@ -65,7 +66,7 @@
 
   <main>
     <header class="top">
-      <p id="subtitle">Карта психологии — выбери ветку и начни читать</p>
+      <div class="brandline"><a class="wordmark" href="#/" tabindex="-1" aria-hidden="true">Mindly</a><span class="brand-sep" aria-hidden="true"></span><p id="subtitle">Карта психологии — выбери ветку и начни читать</p></div>
       <div class="tools">
         <div class="langs" role="group" id="langs" data-t-aria="langLabel" aria-label="Язык сайта">
           <button type="button" data-lang="ru" lang="ru">RU</button>
@@ -85,13 +86,17 @@
           </form>
           <div class="suggest" id="suggest" role="listbox"></div>
         </div>
+        <a class="top-account" id="top-account" href="#/account" aria-label="Войти">
+          <span class="top-ava" id="top-ava" aria-hidden="true"></span>
+          <span id="top-account-label">Войти</span>
+        </a>
       </div>
     </header>
 
     <div id="view" tabindex="-1"><div class="page loading">Загружаем…</div></div>
 
     <footer class="foot">
-      <span data-t="footer">Пятно — карта психологии. Материалы носят образовательный характер и не заменяют консультацию специалиста.</span>
+      <span data-t="footer">Mindly — карта психологии. Материалы носят образовательный характер и не заменяют консультацию специалиста.</span>
       <span data-t="footerHelp">Если вам плохо прямо сейчас — обратитесь за помощью к специалисту или позвоните на номер экстренных служб 112.</span>
     </footer>
   </main>
@@ -101,6 +106,7 @@
 <script src="assets/js/config.js"></script>
 <script src="data/core.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="data/assistants.js"></script>
 <script src="assets/js/cat.js"></script>
 </body>
 </html>

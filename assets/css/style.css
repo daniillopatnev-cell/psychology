@@ -80,10 +80,20 @@ img{display:block;max-width:100%}
 }
 .logo{
   height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  border-bottom:1px solid var(--ink);
-  font-size:30px;letter-spacing:-.02em;text-decoration:none;color:var(--ink);
+  border-bottom:1px solid var(--ink);text-decoration:none;
 }
-.logo span{font-style:italic}
+/* значок Mindly: мозг на тёмной плитке, как в логотипе */
+.logo-mark{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 30% 20%,#2a2a28 0%,#121211 60%,#0a0a0a 100%);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 16px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .2s;
+}
+.logo:hover .logo-mark{transform:rotate(-4deg) scale(1.04)}
+.logo-mark img{width:36px;height:auto;display:block}
+.brandline{display:flex;align-items:center;gap:14px;min-width:0}
+.wordmark{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.01em;color:var(--ink);text-decoration:none;flex-shrink:0}
+.brand-sep{width:1px;height:26px;background:var(--line);flex-shrink:0}
 .nav{display:flex;flex-direction:column;gap:4px;padding:16px 10px;flex:1;overflow-y:auto}
 .nav a{
   display:flex;flex-direction:column;align-items:center;gap:6px;
@@ -101,6 +111,28 @@ img{display:block;max-width:100%}
   width:24px;height:24px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;
   font-family:var(--serif);font-weight:400;font-size:14px;color:var(--ink)
 }
+.nav-ava img{width:24px;height:24px;border-radius:50%;object-fit:cover;display:block}
+.top-account{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 6px;border-radius:999px;background:var(--ink);color:var(--on-ink);
+  text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .2s}
+.top-account:hover{opacity:.86}
+.top-account:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top-ava{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--on-ink);color:var(--ink);overflow:hidden;flex-shrink:0}
+.top-ava svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top-ava b{font-family:var(--serif);font-weight:400;font-size:16px;line-height:1}
+.top-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.top-account.in{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding-left:4px}
+.top-account.in:hover{opacity:1;border-color:var(--ink)}
+.top-account.in .top-ava{background:var(--soft)}
+#top-account-label{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.ava.pic{overflow:hidden;padding:0}
+.ava.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.sync-line{margin-top:10px;font-size:13px}
+.sync{display:inline-flex;align-items:center;gap:7px;color:var(--graphite)}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.sync.ok::before{background:var(--ok)}
+.sync.saving::before,.sync.loading::before{background:var(--accent);animation:cat-dot 1s infinite}
+.sync.error{color:var(--bad)}
+.sync.error::before{background:var(--bad)}
 .side-foot{padding:14px 10px;border-top:1px solid var(--line);font-size:10px;color:var(--graphite);text-align:center}
 
 /* ---------- main / top ---------- */
@@ -549,23 +581,54 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .blink.free:hover{background:var(--ok);color:var(--on-ink)}
 .blink.free:hover span{color:inherit}
 
-/* ---------- кот Павлов ---------- */
-.cat{position:fixed;right:28px;bottom:0;z-index:40;pointer-events:none}
+/* ---------- ассистенты: кот Павлов и Дон Винченцо ---------- */
+.cat{position:fixed;right:28px;bottom:0;z-index:40;pointer-events:none;
+  --fur:var(--surface);--ear:#f6c9c4;--blush:#f4a7a0;--nose:#e98b8b;--eye:#fff;--pupil:#141413;
+  --skin:#f1d3b6;--felt:#2c2a28;--band:#7d2622;--shirt:#f3efe6;--gold:#d4a83a;--hair:#2f2925;--wood:#c8a171}
+[data-theme="dark"] .cat{--fur:#26251f;--ear:#7a4a4a;--blush:#a65a58;--nose:#e07f86;--eye:#e8d76a;--skin:#e2bf9e;--felt:#151413;--band:#8e2c27;--shirt:#d9d4c8;--hair:#3a322c}
 .cat > *{pointer-events:auto}
-.cat svg{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.cat .head{fill:var(--surface)}
-.cat .eye{fill:var(--paper)}
-.cat .pupil{fill:var(--ink);stroke:none}
-.cat .nose{fill:var(--ink)}
-.cat .thin{stroke-width:1.3}
-.cat .lens{fill:transparent;stroke-width:1.8}
-.cat .glint{display:none;stroke:#fff;stroke-width:1.6;opacity:.85}
-.cat .paw{fill:var(--surface)}
+.cat .art{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.cat .art .thin{stroke-width:1.3}
+.cat .art .fur{fill:var(--fur)}
+.cat .art .inner{fill:var(--ear);stroke-width:1.4}
+.cat .art .blush{fill:var(--blush);stroke:none;opacity:.55}
+.cat .art .eye{fill:var(--eye)}
+.cat .art .pupil{fill:var(--pupil);stroke:none}
+.cat .art .shine{fill:#fff;stroke:none}
+.cat .art .nose{fill:var(--nose);stroke-width:1.6}
+.cat .art .lens{fill:transparent;stroke-width:1.7}
+.cat .art .tail-o{stroke-width:12}
+.cat .art .tail-i{stroke:var(--fur);stroke-width:7.6}
+.cat .art .skin{fill:var(--skin)}
+.cat .art .felt{fill:var(--felt)}
+.cat .art .band{fill:var(--band);stroke-width:1.6}
+.cat .art .shirt{fill:var(--shirt)}
+.cat .art .collar{fill:#fff}
+.cat .art .chain,.cat .art .ring{stroke:var(--gold);stroke-width:2.2}
+.cat .art .stubble{stroke:var(--hair);stroke-width:1.7;stroke-dasharray:.1 3.6;opacity:.55}
+.cat .art .lid{fill:var(--skin);stroke-width:1.6}
+.cat .art .brow{stroke:var(--hair);stroke-width:4.6}
+.cat .art .stache{fill:var(--hair);stroke-width:1.6}
+.cat .art .pick{stroke:var(--wood);stroke-width:2.2}
+/* в тёмной теме у кота глаза светятся */
+[data-theme="dark"] .cat .art-cat .eye{filter:drop-shadow(0 0 3px rgba(232,215,106,.55))}
+[data-theme="dark"] .cat .art-don .eye{fill:#f4f1e8}
+
 .cat .pupils{transition:transform .12s linear}
+.cat .tilt{transition:transform .25s ease-out}
 .cat .eyes{transform-box:fill-box;transform-origin:center;animation:cat-blink 5.5s infinite}
-/* в тёмной теме — солнечные очки */
-[data-theme="dark"] .cat .lens{fill:#0c0c0b;fill-opacity:.94}
-[data-theme="dark"] .cat .glint{display:block}
+.cat .art-don .eyes{animation-duration:6.5s;animation-delay:1.2s}
+.cat .tail-o,.cat .tail-i{transform-box:view-box;transform-origin:108px 134px;animation:cat-tail 3.2s ease-in-out infinite}
+.cat .ear{transform-box:view-box}
+.cat .ear.l{transform-origin:46px 70px;animation:cat-ear 7s infinite 2s}
+.cat .brows,.cat .hat{transform-box:view-box;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cat .hat{transform-origin:70px 68px}
+.cat-btn:hover .brows,.cat-btn:focus-visible .brows{transform:translateY(-3.5px)}
+.cat-btn:hover .hat,.cat-btn:focus-visible .hat{transform:translateY(-4px) rotate(-5deg)}
+.cat-btn:hover .ear.l{animation:cat-ear .5s 1}
+
+@keyframes cat-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes cat-ear{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(4deg)}}
 
 .cat-btn{display:block;width:104px;height:104px;padding:0;transform:translateY(34px);opacity:0;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s}
 .cat.ready .cat-btn{opacity:1}
@@ -587,8 +650,18 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .cat-head h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1}
 .cat-head p{font-size:12px;color:var(--graphite);margin-top:3px}
 .cat-ava{width:44px;height:44px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;overflow:hidden;background:var(--paper)}
-.cat-ava svg{width:100%;height:100%;transform:translateY(5px) scale(1.15)}
-.cat-ava .eyes{animation:none}
+.cat-ava svg{width:100%;height:100%}
+.cat .mini .eyes,.cat .mini .tail-o,.cat .mini .tail-i,.cat .mini .ear{animation:none}
+.cat .mini .tail-o,.cat .mini .tail-i{display:none}
+.cat .art.mini{overflow:hidden}
+.cat-pick{display:flex;align-items:center;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--graphite)}
+.cat-pick > span{margin-right:auto}
+.cat-pick button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 3px;font-size:12.5px;color:var(--ink);background:var(--paper)}
+.cat-pick button:hover{border-color:var(--ink)}
+.cat-pick button[aria-checked="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.cat-pick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cat-pick svg{width:28px;height:28px;border-radius:50%;background:var(--surface);overflow:hidden;flex-shrink:0;border:1px solid var(--line)}
+.cat-pick button[aria-checked="true"] svg{border-color:transparent}
 .cat-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .cat-icon:hover{background:var(--soft)}
 .cat-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
@@ -630,7 +703,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
-  .top p{display:none}
+  .top p,.brand-sep{display:none}
   .top{justify-content:flex-end}
 }
 @media (max-width:1000px){
@@ -647,10 +720,13 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 @media (max-width:860px){
   .app{flex-direction:column}
   .side{width:100%;height:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--ink);position:sticky;top:0}
-  .logo{width:64px;height:64px;border-bottom:0;border-right:1px solid var(--ink);font-size:24px;flex-shrink:0}
+  .logo{width:64px;height:64px;border-bottom:0;border-right:1px solid var(--ink);flex-shrink:0}
+  .logo-mark{width:40px;height:40px;border-radius:11px}
+  .logo-mark img{width:31px}
   .nav{flex-direction:row;padding:8px;overflow-x:auto;gap:2px}
   .nav a{padding:8px 10px;min-width:64px;flex-shrink:0}
-  .nav #nav-account{margin-top:0;border-top:0;border-radius:12px;padding-top:8px}
+  .nav #nav-account{display:none}
+  .top-account{order:-1;margin-left:auto}
   .side-foot{display:none}
   .top{padding:12px 20px;height:auto;flex-wrap:wrap;position:static}
   .tools{width:100%;flex-wrap:wrap}

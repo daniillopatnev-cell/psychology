@@ -225,8 +225,17 @@ test('кот-ассистент: без ИИ выключен, с ИИ — пр�
     assert.equal(req.fallbacks, 'default');
     assert.deepEqual(req.system[0].cache_control, { type: 'ephemeral' });
     assert.match(req.system[0].text, /working-memory: /);
-    assert.match(req.system[0].text, /українською/);
+    assert.match(req.system[0].text, /Answer in Ukrainian/);
+    assert.match(req.system[0].text, /You are Pavlov/);
     assert.match(req.system[1].text, /working-memory/);
+
+    // второй ассистент — Дон Винченцо; неизвестный персонаж не принимается
+    await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'ciao' }], persona: 'don', lang: 'en' });
+    assert.match(calls[1].system[0].text, /You are Don Vincenzo/);
+    assert.match(calls[1].system[0].text, /do not imitate/);
+    assert.match(calls[1].system[0].text, /Answer in English/);
+    assert.equal((await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'a' }], persona: 'tony' })).json.error, 'invalid_persona');
+    calls.splice(1, 1);
 
     // неизвестная страница просто не добавляет контекст
     await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'a' }], page: '../etc' });

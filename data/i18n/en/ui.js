@@ -1,8 +1,7 @@
 PSY.text('en', 'ui', {
   "langName": "English",
-  "brand": "Blot",
-  "logo": "B",
-  "brandTitle": "Blot — a map of psychology",
+  "brand": "Mindly",
+  "brandTitle": "Mindly — a map of psychology",
   "metaDescription": "A map of psychology: every field, topic and author, a glossary, quizzes and books. Free, no courses.",
   "plural": {
     "topic": { "one": "topic", "other": "topics" },
@@ -16,7 +15,7 @@ PSY.text('en', 'ui', {
 
   "nav": { "map": "Map", "sections": "Sections", "authors": "Authors", "glossary": "Glossary", "tests": "Quizzes", "books": "Books", "bookmarks": "Saved", "account": "Account", "login": "Sign in" },
   "navLabel": "Main navigation",
-  "homeLabel": "Blot — home",
+  "homeLabel": "Mindly — home",
   "free": ["free", "no courses"],
   "themeDark": "Switch to dark theme",
   "themeLight": "Switch to light theme",
@@ -29,7 +28,7 @@ PSY.text('en', 'ui', {
   "searchNothing": "Nothing found",
   "kind": { "topic": "topic", "author": "author", "term": "term", "book": "book" },
 
-  "footer": "Blot — a map of psychology. The materials are educational and are not a substitute for professional advice.",
+  "footer": "Mindly — a map of psychology. The materials are educational and are not a substitute for professional advice.",
   "footerHelp": "If you are struggling right now, please reach out to a professional or call your local emergency number.",
   "loading": "Loading…",
 
@@ -261,11 +260,54 @@ PSY.text('en', 'ui', {
     "refusal": "I won't talk about that. Shall we get back to psychology?",
     "loginForAi": "To chat with the clever cat, {link} — for now I'm answering from the site.",
     "loginLink": "log in",
+    "pick": "Who answers?",
+    "claudeBadge": "answered by Claude",
     "errors": {
       "rate_limited": "I'm tired — too many questions this hour. For now I'm answering from the site.",
       "cat_tired": "My clever answers have run out for today. For now I'm answering from the site.",
       "cat_busy": "Lots of people want to chat right now. For now I'm answering from the site.",
-      "other": "I've lost touch with the clever part of the cat. For now I'm answering from the site."
+      "other": "I've lost touch with the clever part of the cat. For now I'm answering from the site.",
+      "claudeOff": "Without permission to use Claude, I answer from the site’s own notes."
+    }
+  },
+
+  "don": {
+    "name": "Don Vincenzo",
+    "role": "psychology, no nonsense",
+    "open": "Ask Don Vincenzo",
+    "thinking": "The Don is thinking…",
+    "disclaimer": "The Don is a made-up character, not a therapist.",
+    "hello": "Sit down. I’m Don Vincenzo. Thirty years I kept everything inside, then my wife took me to a therapist — and now here I am, studying psychology. Ask me about topics, terms, researchers. I can quiz you too, capisce?",
+    "helloTopic": "Reading “{t}”? Respect. I can explain it more simply or ask you a question from this section.",
+    "greet": [
+      "Hey, hey. Come in, sit down. What are we talking about?",
+      "Buongiorno. Ask away, I’ve got time."
+    ],
+    "who": "I’m Don Vincenzo, a character on this site. I run a little olive-oil shop and read psychology in the evenings. I know all {n} topics, the glossary and the researchers. I look up the answer and show you where to read more.",
+    "thanks": [
+      "You’re welcome. My door is always open.",
+      "Don’t mention it. We’re practically family now."
+    ],
+    "help": "Listen, here’s what I do: find a topic or a term (“what is cognitive dissonance”), tell you about a researcher (“who was Vygotsky”), suggest where to start, give you a random fact, or quiz you with a test question.",
+    "meow": [
+      "Meow? Do I look like a cat to you? The cat is the other assistant — switch at the top.",
+      "I don’t meow. Respect, capisce?"
+    ],
+    "notFound": [
+      "Hm. Nothing about that in my papers. Put it another way — or try {link}.",
+      "Couldn’t find it. Ask differently — or look in {link}."
+    ],
+    "right": "Good. That’s what I like to see. {e}",
+    "wrong": "Not quite. The answer is “{a}”. Don’t worry, it took me a while too. {e}",
+    "crisis": "I’ll be serious now, no jokes. I’m really sorry you’re going through this. I’m a character on a study site and can’t help the way a real person can. Please call your local emergency number (112 in Europe, 911 in the US, 999 in the UK) or a crisis line — you can find one at findahelpline.com — and tell someone you trust, right now. You don’t have to handle this alone.",
+    "refusal": "We’re not going to talk about that. Back to psychology.",
+    "loginForAi": "Want a real conversation? {link}. Meanwhile I answer from the site’s papers.",
+    "errors": {
+      "rate_limited": "Too many questions this hour — even I need a break. For now I answer from the site’s papers.",
+      "cat_tired": "That’s enough clever talk for today. For now I answer from the site’s papers.",
+      "cat_busy": "There’s a queue, like the shop before a holiday. For now I answer from the site’s papers.",
+      "other": "Lost the connection. For now I answer from the site’s papers.",
+      "claudeOff": "Without permission to use Claude, I answer from the site’s papers."
     }
   },
 
@@ -310,8 +352,22 @@ PSY.text('en', 'ui', {
     "dangerText": "Your account and all its data will be deleted permanently. Enter your password to confirm.",
     "delete": "Delete account",
     "deleted": "Account deleted",
-    "offlineTitle": "Sign-in works when the site runs with its server",
-    "offlineText": "The site is currently open as a static page, so accounts are unavailable. Progress and saved items are stored in this browser. To enable sign-in, start the server with npm start — see the README.",
+    "offlineTitle": "Sign-in works with a Mindly server or inside Claude",
+    "offlineText": "This copy of the site is a plain static page, so there are no accounts here — progress and bookmarks are kept in this browser. You can sign in by opening Mindly inside Claude (with your Claude account) or by running your own server with npm start — see the README.",
+    "claudeNoName": "reader",
+    "claudeLoading": "Connecting to your Claude account…",
+    "claudeOutTitle": "Sign in to Claude to save your progress",
+    "claudeOutText": "Mindly is open inside Claude, but you aren’t signed in. For now, progress and bookmarks are kept only in this browser.",
+    "claudeKicker": "Signed in with Claude",
+    "claudeText": "You opened Mindly inside Claude, so you’re signed in automatically with your Claude account — no separate password.",
+    "claudeHowTitle": "Where your progress lives",
+    "claudeHow": "Topics you’ve read, bookmarks and test results are kept in a private store only you can see, and they follow you to any device where you open Mindly in Claude. Your name and email are not stored there. Theme and language stay settings of this browser.",
+    "claudeResetTitle": "Erase progress",
+    "claudeResetText": "Removes read topics, bookmarks and test results from the store and from this browser.",
+    "claudeReset": "Erase progress",
+    "claudeResetConfirm": "Erase all your progress? This can’t be undone.",
+    "claudeResetDone": "Progress erased",
+    "sync": {"loading": "Loading your progress…", "saving": "Saving…", "ok": "Progress saved to your account", "error": "Couldn’t reach the store — progress is in this browser for now; I’ll save on the next change"},
     "errors": {
       "invalid_credentials": "Wrong email or password.",
       "email_taken": "An account with this email already exists. Try signing in.",

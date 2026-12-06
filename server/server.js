@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Пятно — сервер: раздаёт сайт и хранит аккаунты.
+ * Mindly — сервер: раздаёт сайт и хранит аккаунты.
  * node:http + встроенный SQLite (Node 22.5+). Единственная внешняя зависимость — @anthropic-ai/sdk,
  * и она нужна только коту-ассистенту с ИИ: без неё сервер работает как обычно.
  *
@@ -490,6 +490,7 @@ const TEXTS = (() => {
   ctx.window = ctx;
   const run = (f) => vm.runInNewContext(fs.readFileSync(f, 'utf8'), ctx, { filename: path.relative(ROOT, f) });
   run(path.join(ROOT, 'data', 'core.js'));
+  run(path.join(ROOT, 'data', 'assistants.js'));
   const core = ctx.PSY.core;
   const sections = [...new Set(core.topics.map((t) => t.section))];
   for (const l of LANGS) {
@@ -499,40 +500,23 @@ const TEXTS = (() => {
       if (fs.existsSync(file)) run(file);
     });
   }
-  return { core, i18n: ctx.PSY.i18n };
+  return { core, i18n: ctx.PSY.i18n, assistants: ctx.PSY.assistants };
 })();
 
-const CAT_PERSONA = {
-  ru: 'Отвечай по-русски.',
-  uk: 'Відповідай українською.',
-  en: 'Answer in English.'
-};
 const catSystemCache = new Map();
-function catSystem(lang) {
-  if (catSystemCache.has(lang)) return catSystemCache.get(lang);
+function catSystem(lang, persona) {
+  const key = lang + ':' + persona;
+  if (catSystemCache.has(key)) return catSystemCache.get(key);
   const X = TEXTS.i18n[lang] || TEXTS.i18n.ru;
-  const bySection = TEXTS.core.sections.filter((sec) => sec.status === 'open').map((sec) => {
-    const title = (X.sections[sec.id] || {}).title || sec.id;
-    const topics = TEXTS.core.topics.filter((t) => t.section === sec.id)
-      .map((t) => '  - ' + t.id + ': ' + ((X.topics[t.id] || {}).title || t.id)).join('\n');
-    return title + '\n' + topics;
-  }).join('\n');
-  const authors = TEXTS.core.authors.map((a) => a.id + ': ' + ((X.authors[a.id] || {}).name || a.id)).join('; ');
-  const text = [
-    'You are Pavlov, a calm, witty cat who helps people study psychology on "Pyatno", a free study site (a map of psychology with topics, authors, a glossary, tests and books).',
-    CAT_PERSONA[lang] || CAT_PERSONA.ru,
-    'Style: friendly, a little playful (an occasional "mrr" is fine, never more than one per answer), but accurate. Keep answers short: usually 2–5 sentences, at most about 120 words. Use plain text; **bold** for a key term is allowed; no headings and no tables.',
-    'Content: explain psychology concepts, theories, experiments and researchers accurately, at a beginner level unless asked for more. Say so when the evidence is weak or contested (for example, learning styles or the original Hawthorne effect). If you are not sure, say so instead of inventing names, dates or numbers.',
-    'Links: when a site topic fits the question, point to it with the marker [[t:topic-id]] using an id from the list below; for a researcher use [[a:author-id]]. Use only ids from the lists; never invent ids or URLs. One or two links per answer are enough.',
-    'Boundaries: you are not a therapist. Do not diagnose people or recommend medication. If someone describes their own distress, respond warmly and suggest talking to a professional or someone they trust. If they mention suicide, self-harm, or being in danger, gently urge them to contact local emergency services (112 in Europe, including Ukraine and Russia; 911 in the US) or a crisis line right now, and keep the reply focused on their safety.',
-    'Stay on the topic of psychology and studying it; politely steer unrelated requests back.',
-    '',
-    'Site topics by section (id: title):',
-    bySection,
-    '',
-    'Researchers (id: name): ' + authors
-  ].join('\n');
-  catSystemCache.set(lang, text);
+  const info = {
+    sections: TEXTS.core.sections.filter((sec) => sec.status === 'open').map((sec) => ({
+      title: (X.sections[sec.id] || {}).title || sec.id,
+      topics: TEXTS.core.topics.filter((t) => t.section === sec.id).map((t) => [t.id, (X.topics[t.id] || {}).title || t.id])
+    })),
+    authors: TEXTS.core.authors.map((a) => [a.id, (X.authors[a.id] || {}).name || a.id])
+  };
+  const text = TEXTS.assistants.prompt(persona, lang, info);
+  catSystemCache.set(key, text);
   return text;
 }
 function catPageContext(lang, topicId) {
@@ -568,10 +552,12 @@ route('POST', /^\/api\/cat$/, true, async (ctx) => {
   const messages = cleanCatMessages(ctx.body.messages);
   if (messages[messages.length - 1].role !== 'user') throw bad('invalid_messages');
   const lang = optLang(ctx.body.lang) || ctx.user.lang || 'ru';
+  const persona = ctx.body.persona == null ? 'cat' : ctx.body.persona;
+  if (!TEXTS.assistants.ids.includes(persona)) throw bad('invalid_persona');
   if (limited('cat:' + ctx.user.id, CAT_USER_LIMIT, 60 * 60 * 1000)) throw new HttpError(429, 'rate_limited');
   if (!catDailyAllowed()) throw new HttpError(429, 'cat_tired');
 
-  const system = [{ type: 'text', text: catSystem(lang), cache_control: { type: 'ephemeral' } }];
+  const system = [{ type: 'text', text: catSystem(lang, persona), cache_control: { type: 'ephemeral' } }];
   const page = catPageContext(lang, typeof ctx.body.page === 'string' ? ctx.body.page : null);
   if (page) system.push({ type: 'text', text: page });
 
@@ -723,7 +709,7 @@ const server = http.createServer((req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, HOST, () => {
-    console.log('Пятно: http://localhost:' + PORT + '  (база: ' + path.relative(process.cwd(), DB_PATH) + ')');
+    console.log('Mindly: http://localhost:' + PORT + '  (база: ' + path.relative(process.cwd(), DB_PATH) + ')');
   });
   const stop = () => { server.close(); db.close(); process.exit(0); };
   process.on('SIGINT', stop);

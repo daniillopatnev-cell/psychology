@@ -1,59 +1,117 @@
-/* Кот Павлов — ассистент, который выглядывает из угла экрана.
-   Без сервера отвечает по базе сайта прямо в браузере (темы, словарь, авторы, книги, тесты).
-   Если сервер включил ИИ (/api/session → cat: true) и человек вошёл в аккаунт, вопросы уходят в /api/cat. */
+/* Ассистенты Mindly — кот Павлов и Дон Винченцо (оригинальный персонаж), выглядывают из угла экрана.
+   Без ИИ отвечают по базе сайта прямо в браузере (темы, словарь, авторы, книги, тесты).
+   ИИ: если сервер включил его (/api/session → cat: true) и человек вошёл — вопросы уходят в /api/cat;
+   если сайт открыт внутри Claude — через возможность sample (с разрешения читателя). */
 (function () {
   'use strict';
   var app = PSY.app;
   if (!app) return;
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var esc = app.esc, norm = app.norm;
-  var P = function (k, v) { return app.P('cat.' + k, v); };
+  var get = function (o, path) { return path.split('.').reduce(function (x, k) { return x == null ? x : x[k]; }, o); };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var WHO = ['cat', 'don'];
 
-  var KEY = 'psy.cat';
+  /* ================= кто отвечает ================= */
+  var persona = (function () { try { var v = JSON.parse(localStorage.getItem('psy.assistant')); return WHO.indexOf(v) !== -1 ? v : 'cat'; } catch (e) { return 'cat'; } })();
+  // строка персонажа: сначала из ui.don, иначе общая из ui.cat
+  function L(k, who) {
+    var ui = app.ui(), v = get(ui[who || persona], k);
+    return v == null ? get(ui.cat, k) : v;
+  }
+  function P(k, vars, who) {
+    var s = L(k, who);
+    if (s == null) return k;
+    return vars ? String(s).replace(/\{(\w+)\}/g, function (m, x) { return vars[x] != null ? vars[x] : m; }) : s;
+  }
+
   var ss = {
-    get: function () { try { var v = JSON.parse(sessionStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } },
-    set: function (v) { try { sessionStorage.setItem(KEY, JSON.stringify(v.slice(-40))); } catch (e) { /* приватный режим */ } }
+    get: function (w) { try { var v = JSON.parse(sessionStorage.getItem('psy.' + w)); return Array.isArray(v) ? v : []; } catch (e) { return []; } },
+    set: function (w, v) { try { sessionStorage.setItem('psy.' + w, JSON.stringify(v.slice(-40))); } catch (e) { /* приватный режим */ } }
   };
   var flag = function (k, set) {
     try { if (set) sessionStorage.setItem('psy.cat.' + k, '1'); return sessionStorage.getItem('psy.cat.' + k) === '1'; } catch (e) { return true; }
   };
+  var save = function () { ss.set(persona, history); };
 
-  var history = ss.get();
+  var history = ss.get(persona);
   var page = { path: '/', topic: null };
   var busy = false;
 
-  /* ================= рисунок ================= */
-  var face =
-    '<path class="head" d="M14 112 C12 84 16 64 26 54 L22 18 L48 40 C55 37 65 37 72 40 L98 18 L94 54 C104 64 108 84 106 112 Z"/>' +
-    '<path class="line" d="M29 26 L32 46 M91 26 L88 46"/>' +
-    '<g class="eyes"><circle class="eye" cx="46" cy="70" r="8"/><circle class="eye" cx="74" cy="70" r="8"/>' +
-    '<g class="pupils"><circle class="pupil" cx="46" cy="70" r="3.6"/><circle class="pupil" cx="74" cy="70" r="3.6"/></g></g>' +
-    '<g class="glasses"><circle class="lens" cx="46" cy="70" r="12.5"/><circle class="lens" cx="74" cy="70" r="12.5"/>' +
-    '<path class="line" d="M58.5 69 Q60 66.5 61.5 69 M33.5 68 L23 64 M86.5 68 L97 64"/>' +
-    '<path class="glint" d="M39 65 l4 -3 M67 65 l4 -3"/></g>' +
-    '<path class="nose" d="M56.5 84 h7 l-3.5 4 z"/>' +
-    '<path class="line" d="M60 88 v3 M60 91 q-4 4 -8 1 M60 91 q4 4 8 1"/>' +
-    '<path class="line thin" d="M36 86 L14 82 M36 90 L13 92 M84 86 L106 82 M84 90 L107 92"/>';
-  var catSvg = function (cls) {
-    return '<svg class="' + cls + '" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' + face +
-      '<path class="paw" d="M28 120 v-8 a10 8 0 0 1 20 0 v8 M72 120 v-8 a10 8 0 0 1 20 0 v8"/>' +
-      '<path class="line thin" d="M35 110 v4 M41 110 v4 M79 110 v4 M85 110 v4"/></svg>';
+  /* ================= рисунки (viewBox 140×140, выглядывают снизу) ================= */
+  var ART = {
+    cat:
+      '<g class="tilt">' +
+      '<path class="tail-o" d="M108 134 C128 130 138 112 128 94"/><path class="tail-i" d="M108 134 C128 130 138 112 128 94"/>' +
+      '<g class="ear l"><path class="fur" d="M38 84 L30 36 Q31 28 38 32 L68 60"/><path class="inner" d="M36 45 L40 67 L57 60 Z"/></g>' +
+      '<g class="ear r"><path class="fur" d="M102 84 L110 36 Q109 28 102 32 L72 60"/><path class="inner" d="M104 45 L100 67 L83 60 Z"/></g>' +
+      '<path class="fur" d="M18 140 C14 112 22 86 38 74 C50 64 60 61 70 61 C80 61 90 64 102 74 C118 86 126 112 122 140 Z"/>' +
+      '<path class="line thin" d="M70 65 v8 M62 67 l1.5 6.5 M78 67 l-1.5 6.5"/>' +
+      '<ellipse class="blush" cx="41" cy="112" rx="6.5" ry="3.4"/><ellipse class="blush" cx="99" cy="112" rx="6.5" ry="3.4"/>' +
+      '<g class="eyes"><circle class="eye" cx="54" cy="92" r="11"/><circle class="eye" cx="86" cy="92" r="11"/>' +
+      '<g class="pupils"><ellipse class="pupil" cx="54" cy="92" rx="4.3" ry="6.6"/><ellipse class="pupil" cx="86" cy="92" rx="4.3" ry="6.6"/>' +
+      '<circle class="shine" cx="56.2" cy="88.6" r="1.8"/><circle class="shine" cx="88.2" cy="88.6" r="1.8"/></g></g>' +
+      '<g class="glasses"><circle class="lens" cx="54" cy="92" r="15.5"/><circle class="lens" cx="86" cy="92" r="15.5"/>' +
+      '<path class="line" d="M69.5 91 Q70 88 70.5 91 M38.5 90 L27 86 M101.5 90 L113 86"/></g>' +
+      '<path class="nose" d="M65.5 108 h9 q1.2 0 .4 1 l-3.9 4 q-1 1 -2 0 l-3.9 -4 q-.8 -1 .4 -1 z"/>' +
+      '<path class="line" d="M70 113.5 v3 M70 116.5 q-4.5 4.5 -9 1 M70 116.5 q4.5 4.5 9 1"/>' +
+      '<path class="line thin" d="M50 110 L24 105 M50 115 L23 118 M90 110 L116 105 M90 115 L117 118"/>' +
+      '<path class="fur" d="M34 140 v-8 a11 9 0 0 1 22 0 v8 M84 140 v-8 a11 9 0 0 1 22 0 v8"/>' +
+      '<path class="line thin" d="M41.5 127 v4 M48.5 127 v4 M91.5 127 v4 M98.5 127 v4"/>' +
+      '</g>',
+    don:
+      '<g class="tilt">' +
+      '<path class="skin" d="M58 102 L58 118 L70 132 L82 118 L82 102 Z"/>' +
+      '<path class="shirt" d="M22 140 C24 126 40 118 56 116 L70 132 L84 116 C100 118 116 126 118 140 Z"/>' +
+      '<path class="collar" d="M56 116 L61 133 L70 129 Z M84 116 L79 133 L70 129 Z"/>' +
+      '<path class="chain" d="M61.5 121 Q70 130 78.5 121"/>' +
+      '<path class="skin" d="M43 82 C34 80 33 94 41 98 M97 82 C106 80 107 94 99 98"/>' +
+      '<path class="skin" d="M42 70 C40 96 46 116 70 120 C94 116 100 96 98 70 Z"/>' +
+      '<path class="stubble" d="M45 99 C49 112 60 118 70 119 C80 118 91 112 95 99"/>' +
+      '<g class="eyes"><ellipse class="eye" cx="55" cy="88" rx="6.8" ry="5.6"/><ellipse class="eye" cx="85" cy="88" rx="6.8" ry="5.6"/>' +
+      '<g class="pupils"><circle class="pupil" cx="55" cy="88" r="3.1"/><circle class="pupil" cx="85" cy="88" r="3.1"/>' +
+      '<circle class="shine" cx="56.3" cy="86.8" r="1"/><circle class="shine" cx="86.3" cy="86.8" r="1"/></g>' +
+      '<path class="lid" d="M47.6 87 Q55 79.5 62.4 87 Q55 84.2 47.6 87 Z M77.6 87 Q85 79.5 92.4 87 Q85 84.2 77.6 87 Z"/></g>' +
+      '<g class="brows"><path class="brow" d="M46.5 79.5 Q55 73.5 63.5 78.5"/><path class="brow" d="M76.5 78.5 Q85 73.5 93.5 79.5"/></g>' +
+      '<path class="line" d="M70 84 C68.5 93 63 99 65 103.5 C67 106.5 73 106.5 75 103.5 C76.5 101.5 75.5 99 73.5 98.5"/>' +
+      '<path class="stache" d="M52 110.5 C57 104 65 104 70 107 C75 104 83 104 88 110.5 C81.5 112.5 75 112.5 70 110.2 C65 112.5 58.5 112.5 52 110.5 Z"/>' +
+      '<path class="line" d="M63 115.5 Q70 118 77 115.5"/>' +
+      '<path class="pick" d="M75.5 115.6 L92 110.5"/>' +
+      '<g class="hat"><path class="felt" d="M40 67 C40 44 50 32 70 32 C90 32 100 44 100 67 Z"/>' +
+      '<path class="band" d="M40.4 58 L99.6 58 L100 66.5 L40 66.5 Z"/>' +
+      '<path class="line thin" d="M60 34.5 Q70 44 80 34.5"/>' +
+      '<path class="felt" d="M15 68.5 Q70 54 125 68.5 Q70 79 15 68.5 Z"/></g>' +
+      '<path class="skin" d="M8 140 v-7 a12 10 0 0 1 24 0 v7 M108 140 v-7 a12 10 0 0 1 24 0 v7"/>' +
+      '<path class="line thin" d="M14 129 v5 M20 127.5 v6.5 M26 129 v5 M114 129 v5 M120 127.5 v6.5 M126 129 v5"/>' +
+      '<path class="ring" d="M124.2 131.5 h3.6"/>' +
+      '</g>'
   };
+  // глаза: середина между ними по y и насколько далеко ходят зрачки; для аватарок — рамка только с лицом
+  var EYES = { cat: [92, 3.4], don: [88, 2.3] };
+  var FACE = { cat: [24, 46, 92], don: [22, 30, 96] };
+  function art(who, cls) {
+    var mini = /\bmini\b/.test(cls || ''), f = FACE[who];
+    var vb = mini ? [f[0], f[1], f[2], f[2]] : [0, 0, 140, 140];
+    return '<svg class="art art-' + who + ' track ' + (cls || '') + '" data-who="' + who + '" data-vb="' + vb.join(' ') + '" viewBox="' + vb.join(' ') +
+      '" aria-hidden="true" focusable="false">' + ART[who] + '</svg>';
+  }
 
   /* ================= разметка ================= */
   var root = document.createElement('div');
   root.className = 'cat';
   root.innerHTML =
     '<div class="cat-hint" id="cat-hint" aria-hidden="true"></div>' +
-    '<button type="button" class="cat-btn" id="cat-btn" aria-expanded="false" aria-controls="cat-panel">' + catSvg('cat-art') + '</button>' +
+    '<button type="button" class="cat-btn" id="cat-btn" aria-expanded="false" aria-controls="cat-panel"></button>' +
     '<section class="cat-panel" id="cat-panel" role="dialog" aria-labelledby="cat-title" hidden>' +
-    '<header class="cat-head"><span class="cat-ava">' + catSvg('') + '</span>' +
+    '<header class="cat-head"><span class="cat-ava" id="cat-ava"></span>' +
     '<div><h2 id="cat-title"></h2><p><span id="cat-role"></span> · <span id="cat-mode"></span></p></div>' +
     '<button type="button" class="cat-icon" id="cat-clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>' +
     '<button type="button" class="cat-icon" id="cat-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>' +
+    '<div class="cat-pick" id="cat-pick" role="radiogroup" aria-labelledby="cat-pick-label"><span id="cat-pick-label"></span>' +
+    WHO.map(function (w) { return '<button type="button" role="radio" data-who="' + w + '">' + art(w, 'mini') + '<span></span></button>'; }).join('') + '</div>' +
     '<div class="cat-log" id="cat-log" aria-live="polite"></div>' +
     '<div class="cat-chips" id="cat-chips"></div>' +
     '<form class="cat-form" id="cat-form" autocomplete="off"><label class="sr-only" for="cat-in" id="cat-in-label"></label>' +
@@ -63,6 +121,12 @@
   document.body.appendChild(root);
 
   var btn = $('#cat-btn'), panel = $('#cat-panel'), log = $('#cat-log'), input = $('#cat-in'), chipsEl = $('#cat-chips');
+  function drawArt() {
+    root.setAttribute('data-who', persona);
+    btn.innerHTML = art(persona, 'cat-art');
+    $('#cat-ava').innerHTML = art(persona, 'mini');
+  }
+  drawArt();
 
   /* ================= ссылки и форматирование ================= */
   // Ответы хранятся текстом с маркерами [[t:id]] и т. п. — ссылки собираются при показе на текущем языке.
@@ -111,15 +175,33 @@
     log.innerHTML = history.map(msgHtml).join('') + (busy ? '<div class="cat-msg typing" aria-label="' + esc(P('thinking')) + '"><i></i><i></i><i></i></div>' : '');
     log.scrollTop = log.scrollHeight;
   }
-  function push(m) { history.push(m); ss.set(history); draw(); }
+  function push(m) { history.push(m); save(); draw(); }
 
-  function aiOn() { var a = app.auth(); return a.cat && !!a.user; }
+  /* ИИ: сервер сайта или Claude (когда страница открыта внутри Claude) */
+  var sample = null, sampleOff = false;
+  if (window.claude && typeof claude.use === 'function') {
+    claude.use('sample').then(function (fn) { sample = typeof fn === 'function' ? fn : null; if (sample) shell(); }, function () { sample = null; });
+  }
+  function aiMode() {
+    var a = app.auth();
+    if (a.cat && a.user) return 'server';
+    if (sample && !sampleOff) return 'claude';
+    return null;
+  }
   function shell() {
+    var mode = aiMode();
     btn.setAttribute('aria-label', P('open'));
     btn.title = P('name');
     $('#cat-title').textContent = P('name');
     $('#cat-role').textContent = P('role');
-    $('#cat-mode').textContent = P(aiOn() ? 'aiBadge' : 'localBadge');
+    $('#cat-mode').textContent = P(mode === 'server' ? 'aiBadge' : mode === 'claude' ? 'claudeBadge' : 'localBadge');
+    $('#cat-pick-label').textContent = P('pick');
+    $$('#cat-pick button[data-who]').forEach(function (b) {
+      var w = b.getAttribute('data-who');
+      b.setAttribute('aria-checked', String(w === persona));
+      b.tabIndex = w === persona ? 0 : -1;
+      $('span', b).textContent = P('name', null, w);
+    });
     $('#cat-clear').setAttribute('aria-label', P('clear')); $('#cat-clear').title = P('clear');
     $('#cat-close').setAttribute('aria-label', P('close')); $('#cat-close').title = P('close');
     $('#cat-send').setAttribute('aria-label', P('send'));
@@ -147,15 +229,38 @@
     root.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
     hideHint();
-    if (!history.length) {
-      history.push({ r: 'c', t: P('hello') });
-      var t = currentTopic();
-      if (t) history.push({ r: 'c', t: P('helloTopic', { t: t.title }) });
-      ss.set(history);
-    }
+    greet();
     shell(); draw();
     setTimeout(function () { input.focus(); }, 30);
   }
+  function greet() {
+    if (history.length) return;
+    history.push({ r: 'c', t: P('hello') });
+    var t = currentTopic();
+    if (t) history.push({ r: 'c', t: P('helloTopic', { t: t.title }) });
+    save();
+  }
+  function setPersona(w) {
+    if (w === persona || WHO.indexOf(w) === -1 || busy) return;
+    persona = w;
+    try { localStorage.setItem('psy.assistant', JSON.stringify(w)); } catch (e) { /* приватный режим */ }
+    history = ss.get(w);
+    drawArt();
+    if (!panel.hidden) greet();
+    shell(); draw();
+    track();
+  }
+  $('#cat-pick').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-who]');
+    if (b) setPersona(b.getAttribute('data-who'));
+  });
+  $('#cat-pick').addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+    e.preventDefault();
+    var next = WHO[(WHO.indexOf(persona) + 1) % WHO.length];
+    setPersona(next);
+    $('#cat-pick button[data-who="' + next + '"]').focus();
+  });
   function close() {
     if (panel.hidden) return;
     panel.hidden = true;
@@ -167,7 +272,8 @@
   btn.addEventListener('mouseenter', hideHint);
   $('#cat-close').addEventListener('click', close);
   $('#cat-clear').addEventListener('click', function () {
-    history = []; ss.set(history); panel.hidden = true; open();
+    if (busy) return;
+    history = []; save(); panel.hidden = true; open();
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); close(); }
@@ -268,7 +374,7 @@
   }
   function localAnswer(text) {
     var res = find(text);
-    if (!res.length) return { t: pick(app.ui().cat.notFound).replace('{link}', '[[search]]'), q: text };
+    if (!res.length) return { t: pick(L('notFound')).replace('{link}', '[[search]]'), q: text };
     var first = res[0].it, seen = [first.k + first.x.id], also = [];
     if (first.k === 'g') seen.push('t' + first.x.topic);
     res.slice(1).forEach(function (r) {
@@ -318,17 +424,18 @@
     if (k === 'crisis') return push({ r: 'c', t: P('crisis') });
     if (k === 'quiz') return quiz();
     var quick = {
-      greet: function () { return pick(app.ui().cat.greet); },
+      greet: function () { return pick(L('greet')); },
       who: function () { return P('who', { n: app.model().topics.length }); },
-      thanks: function () { return pick(app.ui().cat.thanks); },
+      thanks: function () { return pick(L('thanks')); },
       help: function () { return P('help'); },
-      meow: function () { return pick(app.ui().cat.meow); },
+      meow: function () { return pick(L('meow')); },
       start: startAnswer,
       fact: factAnswer
     };
     if (quick[k]) return push({ r: 'c', t: quick[k]() });
 
-    if (aiOn()) return askAi(k === 'simpler' ? simplerAnswer : function () { return localAnswer(text); });
+    var mode = aiMode();
+    if (mode) return (mode === 'server' ? askServer : askClaude)(k === 'simpler' ? simplerAnswer : function () { return localAnswer(text); });
     var a = k === 'simpler' ? { t: simplerAnswer() } : localAnswer(text);
     var au = app.auth();
     if (au.cat && !au.user && !flag('loginHint')) { flag('loginHint', true); a.t += '\n\n' + P('loginForAi', { link: '[[login]]' }); }
@@ -348,9 +455,13 @@
     while (out.length && out[0].role !== 'user') out.shift();
     return out;
   }
-  function askAi(fallback) {
+  function fallbackTo(fallback) {
+    var a = fallback();
+    push(typeof a === 'string' ? { r: 'c', t: a } : { r: 'c', t: a.t, q: a.q });
+  }
+  function askServer(fallback) {
     busy = true; draw();
-    app.api('POST', '/api/cat', { messages: conversation(), lang: app.lang(), page: page.topic }).then(function (res) {
+    app.api('POST', '/api/cat', { messages: conversation(), lang: app.lang(), page: page.topic, persona: persona }).then(function (res) {
       busy = false;
       push({ r: 'c', k: 'ai', t: res && res.reply ? res.reply : P('refusal') });
     }, function (e) {
@@ -358,8 +469,55 @@
       if (e.status === 401 || e.status === 404) shell();
       var key = e.message === 'rate_limited' || e.message === 'cat_tired' || e.message === 'cat_busy' ? e.message : 'other';
       push({ r: 'c', k: 'err', t: P('errors.' + key) });
-      var a = fallback();
-      push(typeof a === 'string' ? { r: 'c', t: a } : { r: 'c', t: a.t, q: a.q });
+      fallbackTo(fallback);
+    });
+  }
+
+  // для Claude инструкции собираются здесь же: тот же текст, что у сервера (data/assistants.js)
+  function siteInfo() {
+    var M = app.model();
+    return {
+      sections: M.sections.filter(function (s) { return s.status === 'open'; }).map(function (s) {
+        return { title: s.title, topics: M.topics.filter(function (t) { return t.section === s.id; }).map(function (t) { return [t.id, t.title]; }) };
+      }),
+      authors: M.authors.map(function (a) { return [a.id, a.name]; })
+    };
+  }
+  function pageContext() {
+    var t = currentTopic();
+    if (!t) return '';
+    return '\n\nThe user is now reading the topic "' + t.title + '" (' + t.id + ').\n' + t.lead + '\n' + t.body.join('\n') + '\nKey points: ' + t.points.join(' ');
+  }
+  var OFF = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'session_expired'];
+  function askClaude(fallback) {
+    var who = persona;
+    var rules = PSY.assistants.prompt(who, app.lang(), siteInfo()) + pageContext() +
+      '\n\nThe conversation with the site visitor follows. Reply as the assistant to their last message only.';
+    var turns = [{ role: 'user', content: rules }].concat(conversation());
+    var msg = { r: 'c', k: 'ai', t: '' }, shown = false;
+    var show = function (text) {
+      if (who !== persona) return;
+      if (!shown) { shown = true; busy = false; history.push(msg); }
+      msg.t = text; draw();
+    };
+    busy = true; draw();
+    sample(turns, { modelTier: 'quick', cache: false, onText: function (u) { show(u.text); } }).then(function (r) {
+      busy = false;
+      show(r.text);
+      save(); draw();
+    }, function (e) {
+      busy = false;
+      if (who !== persona) return;
+      var code = e && e.code;
+      if (shown) {
+        if (e && e.text) msg.t = e.text;
+        else history.splice(history.indexOf(msg), 1);
+      }
+      if (code === 'cancelled') { save(); draw(); return; }
+      if (code === 'refused') { push({ r: 'c', t: P('refusal') }); return; }
+      if (OFF.indexOf(code) !== -1) { sampleOff = true; shell(); }
+      push({ r: 'c', k: 'err', t: P(OFF.indexOf(code) !== -1 ? 'errors.claudeOff' : code === 'rate_limited' ? 'errors.rate_limited' : 'errors.other') });
+      fallbackTo(fallback);
     });
   }
 
@@ -372,19 +530,29 @@
     root.classList.add('hinting');
     hintTimer = setTimeout(hideHint, 5000);
   }
+  // зрачки следят за курсором, голова чуть наклоняется в его сторону
+  var raf = 0, mx = -1, my = -1;
+  function track() {
+    if (reduced || mx < 0) return;
+    $$('svg.track').forEach(function (svg) {
+      var r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      var e = EYES[svg.getAttribute('data-who')] || EYES.cat, vb = svg.getAttribute('data-vb').split(' ').map(Number);
+      var dx = mx - (r.left + r.width * (70 - vb[0]) / vb[2]), dy = my - (r.top + r.height * (e[0] - vb[1]) / vb[3]);
+      var d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / Math.max(60, r.width * 1.4)) * e[1];
+      var p = $('.pupils', svg);
+      if (p) p.setAttribute('transform', 'translate(' + (dx / d * k).toFixed(2) + ' ' + (dy / d * k * .8).toFixed(2) + ')');
+      if (svg.classList.contains('cat-art')) {
+        var a = Math.max(-7, Math.min(7, dx / 45));
+        $('.tilt', svg).setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 70 140)');
+      }
+    });
+  }
   if (!reduced) {
-    var pupils = $('.cat-art .pupils'), raf = 0, mx = 0, my = 0;
     document.addEventListener('mousemove', function (e) {
       mx = e.clientX; my = e.clientY;
       if (raf) return;
-      raf = requestAnimationFrame(function () {
-        raf = 0;
-        var r = btn.getBoundingClientRect();
-        if (!r.width) return;
-        var cx = r.left + r.width / 2, cy = r.top + r.height * .58;
-        var dx = mx - cx, dy = my - cy, d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 160) * 2.8;
-        pupils.setAttribute('transform', 'translate(' + (dx / d * k).toFixed(2) + ' ' + (dy / d * k).toFixed(2) + ')');
-      });
+      raf = requestAnimationFrame(function () { raf = 0; track(); });
     }, { passive: true });
   }
 
