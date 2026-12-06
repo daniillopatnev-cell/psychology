@@ -171,7 +171,7 @@
   }
 
   function detectServer() {
-    if (location.protocol === 'file:') return Promise.resolve();
+    if (location.protocol === 'file:' || CFG.api === false) return Promise.resolve();   // сервера нет — только браузер
     return api('GET', '/api/session').then(function (res) {
       if (!res || !('user' in res)) return;   // ответил не наш сервер
       auth.available = true;
