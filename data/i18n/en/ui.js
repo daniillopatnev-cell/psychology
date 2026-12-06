@@ -196,6 +196,7 @@ PSY.text('en', 'ui', {
 
   "search": {
     "title": "Search",
+    "query": "“{q}”",
     "count": "{n} {unit}",
     "typeQuery": "Type a query in the search bar above",
     "emptyTitle": "Nothing found",

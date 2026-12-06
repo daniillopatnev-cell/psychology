@@ -10,7 +10,9 @@
  *   HOST             адрес (0.0.0.0)
  *   DB_PATH          файл базы (server/data/psy.db)
  *   COOKIE_SECURE    1 — ставить cookie с флагом Secure (нужно за HTTPS)
- *   ALLOWED_ORIGINS  список через запятую, если сайт и API на разных доменах
+ *   ALLOWED_ORIGINS  список через запятую, если сайт и API на разных доменах;
+ *                    вместе с COOKIE_SECURE=1 cookie ставится с SameSite=None,
+ *                    чтобы браузер отправлял её с сайта на другом домене
  *   TRUST_PROXY      1 — брать IP клиента из X-Forwarded-For (за nginx и т. п.)
  */
 
@@ -28,6 +30,9 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'psy.db');
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+// Сайт на другом домене (например, GitHub Pages): cookie должна уходить в межсайтовых запросах.
+// От CSRF защищают проверка Origin и обязательный JSON (он требует CORS preflight).
+const SAME_SITE = COOKIE_SECURE && ALLOWED_ORIGINS.length ? 'None' : 'Lax';
 
 const COOKIE = 'psy_sid';
 const SESSION_DAYS = 30;
@@ -182,7 +187,7 @@ function createSession(res, userId) {
   return token;
 }
 function setCookie(res, value, maxAge) {
-  const parts = [COOKIE + '=' + value, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=' + maxAge];
+  const parts = [COOKIE + '=' + value, 'Path=/', 'HttpOnly', 'SameSite=' + SAME_SITE, 'Max-Age=' + maxAge];
   if (COOKIE_SECURE) parts.push('Secure');
   res.setHeader('Set-Cookie', parts.join('; '));
 }

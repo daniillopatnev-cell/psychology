@@ -196,6 +196,7 @@ PSY.text('ru', 'ui', {
 
   "search": {
     "title": "Поиск",
+    "query": "«{q}»",
     "count": "{n} {unit}",
     "typeQuery": "Введи запрос в строку поиска сверху",
     "emptyTitle": "Ничего не нашлось",

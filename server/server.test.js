@@ -179,3 +179,24 @@ test('неизвестные маршруты и методы', async () => {
   assert.equal((await c('GET', '/api/auth/login')).status, 405);
   assert.equal((await c('POST', '/api/me/sync', '{bad json')).status, 401, 'сначала проверяется вход');
 });
+
+test('cookie для сайта на другом домене: SameSite=None; Secure', async () => {
+  const { spawnSync } = require('node:child_process');
+  const script = `
+    const { server, db } = require(${JSON.stringify(path.join(__dirname, 'server.js'))});
+    server.listen(0, '127.0.0.1', async () => {
+      const base = 'http://127.0.0.1:' + server.address().port;
+      const r = await fetch(base + '/api/auth/register', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: 'https://site.example' },
+        body: JSON.stringify({ name: 'Кросс', email: 'cross@example.com', password: 'password-123' }) });
+      console.log(JSON.stringify({ status: r.status, cookie: r.headers.get('set-cookie'), acao: r.headers.get('access-control-allow-origin') }));
+      server.close(); db.close();
+    });`;
+  const env = Object.assign({}, process.env, { DB_PATH: path.join(dir, 'cross.db'), COOKIE_SECURE: '1', ALLOWED_ORIGINS: 'https://site.example' });
+  const out = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', '-e', script], { env, encoding: 'utf8' });
+  const res = JSON.parse(out.stdout.trim().split('\n').pop());
+  assert.equal(res.status, 201);
+  assert.match(res.cookie, /SameSite=None/);
+  assert.match(res.cookie, /Secure/);
+  assert.equal(res.acao, 'https://site.example');
+});

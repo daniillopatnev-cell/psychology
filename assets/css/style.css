@@ -555,7 +555,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
   .side{width:100%;height:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--ink);position:sticky;top:0}
   .logo{width:64px;height:64px;border-bottom:0;border-right:1px solid var(--ink);font-size:24px;flex-shrink:0}
   .nav{flex-direction:row;padding:8px;overflow-x:auto;gap:2px}
-  .nav a{padding:8px 10px;min-width:64px}
+  .nav a{padding:8px 10px;min-width:64px;flex-shrink:0}
   .nav #nav-account{margin-top:0;border-top:0;border-radius:12px;padding-top:8px}
   .side-foot{display:none}
   .top{padding:12px 20px;height:auto;flex-wrap:wrap;position:static}

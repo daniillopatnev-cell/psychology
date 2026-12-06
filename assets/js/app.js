@@ -808,7 +808,7 @@
     return {
       nav: '', sub: P('search.title'), title: P('search.title') + ': ' + query,
       html: '<div class="page">' + crumbs([home(), [P('search.title')]]) +
-        head('«' + esc(query) + '»', query ? esc(count(n, 'result')) : tt('search.typeQuery')) +
+        head(tt('search.query', { q: esc(query) }), query ? esc(count(n, 'result')) : tt('search.typeQuery')) +
         (query && !n ? empty(tt('search.emptyTitle'), tt('search.emptyText'), '#/sections', tt('section.allSections')) : '') +
         group('topics', r.topics, function (t) {
           return '<a class="res" href="#/t/' + t.id + '"><b>' + hl(t.title, query) + '</b><p>' + esc(S[t.section].title) + ' · ' +
@@ -1143,6 +1143,6 @@
   }).then(function () {
     build(); renderShell(); render();
   }, function (e) {
-    view.innerHTML = '<div class="page"><div class="empty-state"><h3>Не удалось загрузить данные / Failed to load data</h3><p>' + esc(e.message) + '</p></div></div>';
+    view.innerHTML = '<div class="page"><div class="empty-state"><h3>Не удалось загрузить данные / Не вдалося завантажити дані / Failed to load data</h3><p>' + esc(e.message) + '</p></div></div>';
   });
 })();
