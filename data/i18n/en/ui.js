@@ -19,6 +19,8 @@ PSY.text('en', 'ui', {
   "free": ["free", "no courses"],
   "themeDark": "Switch to dark theme",
   "themeLight": "Switch to light theme",
+  "sideHide": "Hide menu",
+  "sideShow": "Show menu",
   "langLabel": "Site language",
   "breadcrumbs": "Breadcrumbs",
 

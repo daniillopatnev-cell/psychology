@@ -13,6 +13,8 @@
     try { t = JSON.parse(localStorage.getItem('psy.theme')); } catch (e) {}
     if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
+    /* и левое меню — скрыто, если его так оставили */
+    try { if (JSON.parse(localStorage.getItem('psy.side')) === 'closed') document.documentElement.setAttribute('data-side', 'closed'); } catch (e) {}
   })();
 </script>
 <link rel="icon" type="image/png" href="assets/img/mindly-favicon.png" />
@@ -25,7 +27,7 @@
 <body>
 <div class="app">
 
-  <aside class="side" data-t-aria="navLabel" aria-label="Основная навигация">
+  <aside class="side" id="side" data-t-aria="navLabel" aria-label="Основная навигация">
     <a class="logo" href="#/" data-t-aria="homeLabel" aria-label="Mindly — на главную"><span class="logo-mark"><img src="assets/img/mindly-brain.webp" alt="" width="40" height="32" /></span></a>
     <nav class="nav" id="nav">
       <a href="#/" data-nav="map">
@@ -66,7 +68,9 @@
 
   <main>
     <header class="top">
-      <div class="brandline"><a class="wordmark" href="#/" tabindex="-1" aria-hidden="true">Mindly</a><span class="brand-sep" aria-hidden="true"></span><p id="subtitle">Карта психологии — выбери ветку и начни читать</p></div>
+      <div class="brandline"><button type="button" class="side-btn" id="side-btn" aria-controls="side" aria-expanded="true" aria-label="Скрыть меню">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path class="bar" d="M9.5 4.5v15"/><path class="chev" d="M15.5 10l-2 2 2 2"/></svg>
+        </button><a class="wordmark" href="#/" tabindex="-1" aria-hidden="true">Mindly</a><span class="brand-sep" aria-hidden="true"></span><p id="subtitle">Карта психологии — выбери ветку и начни читать</p></div>
       <div class="tools">
         <div class="langs" role="group" id="langs" data-t-aria="langLabel" aria-label="Язык сайта">
           <button type="button" data-lang="ru" lang="ru">RU</button>

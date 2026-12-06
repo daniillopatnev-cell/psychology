@@ -64,34 +64,37 @@
       '</g>',
     don:
       '<g class="tilt">' +
-      '<path class="skin" d="M58 102 L58 118 L70 132 L82 118 L82 102 Z"/>' +
-      '<path class="shirt" d="M22 140 C24 126 40 118 56 116 L70 132 L84 116 C100 118 116 126 118 140 Z"/>' +
-      '<path class="collar" d="M56 116 L61 133 L70 129 Z M84 116 L79 133 L70 129 Z"/>' +
-      '<path class="chain" d="M61.5 121 Q70 130 78.5 121"/>' +
-      '<path class="skin" d="M43 82 C34 80 33 94 41 98 M97 82 C106 80 107 94 99 98"/>' +
-      '<path class="skin" d="M42 70 C40 96 46 116 70 120 C94 116 100 96 98 70 Z"/>' +
-      '<path class="stubble" d="M45 99 C49 112 60 118 70 119 C80 118 91 112 95 99"/>' +
-      '<g class="eyes"><ellipse class="eye" cx="55" cy="88" rx="6.8" ry="5.6"/><ellipse class="eye" cx="85" cy="88" rx="6.8" ry="5.6"/>' +
-      '<g class="pupils"><circle class="pupil" cx="55" cy="88" r="3.1"/><circle class="pupil" cx="85" cy="88" r="3.1"/>' +
-      '<circle class="shine" cx="56.3" cy="86.8" r="1"/><circle class="shine" cx="86.3" cy="86.8" r="1"/></g>' +
-      '<path class="lid" d="M47.6 87 Q55 79.5 62.4 87 Q55 84.2 47.6 87 Z M77.6 87 Q85 79.5 92.4 87 Q85 84.2 77.6 87 Z"/></g>' +
-      '<g class="brows"><path class="brow" d="M46.5 79.5 Q55 73.5 63.5 78.5"/><path class="brow" d="M76.5 78.5 Q85 73.5 93.5 79.5"/></g>' +
-      '<path class="line" d="M70 84 C68.5 93 63 99 65 103.5 C67 106.5 73 106.5 75 103.5 C76.5 101.5 75.5 99 73.5 98.5"/>' +
-      '<path class="stache" d="M52 110.5 C57 104 65 104 70 107 C75 104 83 104 88 110.5 C81.5 112.5 75 112.5 70 110.2 C65 112.5 58.5 112.5 52 110.5 Z"/>' +
-      '<path class="line" d="M63 115.5 Q70 118 77 115.5"/>' +
-      '<path class="pick" d="M75.5 115.6 L92 110.5"/>' +
-      '<g class="hat"><path class="felt" d="M40 67 C40 44 50 32 70 32 C90 32 100 44 100 67 Z"/>' +
-      '<path class="band" d="M40.4 58 L99.6 58 L100 66.5 L40 66.5 Z"/>' +
-      '<path class="line thin" d="M60 34.5 Q70 44 80 34.5"/>' +
-      '<path class="felt" d="M15 68.5 Q70 54 125 68.5 Q70 79 15 68.5 Z"/></g>' +
-      '<path class="skin" d="M8 140 v-7 a12 10 0 0 1 24 0 v7 M108 140 v-7 a12 10 0 0 1 24 0 v7"/>' +
-      '<path class="line thin" d="M14 129 v5 M20 127.5 v6.5 M26 129 v5 M114 129 v5 M120 127.5 v6.5 M126 129 v5"/>' +
-      '<path class="ring" d="M124.2 131.5 h3.6"/>' +
+      '<path class="skin" d="M45 96 L45 114 L70 128 L95 114 L95 96 Z"/>' +
+      '<path class="shirt" d="M6 140 C8 120 28 110 48 108 L70 128 L92 108 C112 110 132 120 134 140 Z"/>' +
+      '<path class="collar" d="M48 108 L56 129 L70 128 L58 112 Z M92 108 L84 129 L70 128 L82 112 Z"/>' +
+      '<path class="line thin" d="M70 128 V140"/><circle class="button" cx="70" cy="134" r="1.6"/>' +
+      '<path class="chain" d="M58 115 Q70 126 82 115"/><circle class="gold" cx="70" cy="121.5" r="2.2"/>' +
+      '<path class="skin" d="M33 68 C22 63 20 87 33 90 M107 68 C118 63 120 87 107 90"/>' +
+      '<path class="line thin" d="M30 74 Q27 79 31 84 M110 74 Q113 79 109 84"/>' +
+      '<path class="skin" d="M30 63 C28 35 48 20 70 20 C92 20 112 35 110 63 C113 88 104 110 88 117 C79 121 61 121 52 117 C36 110 27 88 30 63 Z"/>' +
+      '<path class="hair" d="M31.5 75 C29 63 31 52 36 46 C36 56 37 65 39 73 Z M108.5 75 C111 63 109 52 104 46 C104 56 103 65 101 73 Z"/>' +
+      '<path class="gleam" d="M50 31 Q59 25.5 69 25.5"/>' +
+      '<path class="line thin" d="M56 44 Q70 40 84 44 M60 50 Q70 47.5 80 50"/>' +
+      '<path class="stubble" d="M36 88 C42 108 56 116 70 117 C84 116 98 108 104 88"/>' +
+      '<path class="line thin" d="M41 85 Q42 98 49 104 M99 85 Q98 98 91 104 M55 121.5 Q70 127.5 85 121.5"/>' +
+      '<g class="eyes"><ellipse class="eye" cx="56" cy="72" rx="6.6" ry="5.4"/><ellipse class="eye" cx="84" cy="72" rx="6.6" ry="5.4"/>' +
+      '<g class="pupils"><circle class="pupil" cx="56" cy="72" r="3"/><circle class="pupil" cx="84" cy="72" r="3"/>' +
+      '<circle class="shine" cx="57.3" cy="70.8" r="1"/><circle class="shine" cx="85.3" cy="70.8" r="1"/></g>' +
+      '<path class="lid" d="M48.8 71 Q56 63.5 63.2 71 Q56 68.2 48.8 71 Z M76.8 71 Q84 63.5 91.2 71 Q84 68.2 76.8 71 Z"/>' +
+      '<path class="line thin" d="M50 78.5 Q56 81 62 78.5 M78 78.5 Q84 81 90 78.5"/></g>' +
+      '<g class="brows"><path class="brow" d="M47 63.5 Q56 57 65 62.5"/><path class="brow" d="M75 62.5 Q84 57 93 63.5"/></g>' +
+      '<path class="line" d="M70 70 C68.5 80 62 86 64 91 C66 94.5 74 94.5 76 91 C77.5 88.5 76.5 86 74 85.5"/>' +
+      '<path class="stache" d="M53 99.5 C58 93 65 93 70 96 C75 93 82 93 87 99.5 C80.5 101.5 75 101.5 70 99.2 C65 101.5 59.5 101.5 53 99.5 Z"/>' +
+      '<path class="line" d="M62 105 Q70 107.5 78 105"/>' +
+      '<path class="pick" d="M75.5 105 L92 99.5"/>' +
+      '<path class="skin" d="M3 140 v-8 a13 11 0 0 1 26 0 v8 M111 140 v-8 a13 11 0 0 1 26 0 v8"/>' +
+      '<path class="line thin" d="M10 127.5 v6 M16 126 v7.5 M22 127.5 v6 M118 127.5 v6 M124 126 v7.5 M130 127.5 v6"/>' +
+      '<path class="ring" d="M128.2 130.5 h3.6"/>' +
       '</g>'
   };
   // глаза: середина между ними по y и насколько далеко ходят зрачки; для аватарок — рамка только с лицом
-  var EYES = { cat: [92, 3.4], don: [88, 2.3] };
-  var FACE = { cat: [24, 46, 92], don: [22, 30, 96] };
+  var EYES = { cat: [92, 3.4], don: [72, 2.3] };
+  var FACE = { cat: [24, 46, 92], don: [24, 20, 92] };
   function art(who, cls) {
     var mini = /\bmini\b/.test(cls || ''), f = FACE[who];
     var vb = mini ? [f[0], f[1], f[2], f[2]] : [0, 0, 140, 140];

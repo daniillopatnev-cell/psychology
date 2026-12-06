@@ -326,6 +326,19 @@
     if (!silent) remote('PATCH', '/api/me', { theme: th });
     setTimeout(drawWires, 50);
   }
+  function sideClosed() { return document.documentElement.getAttribute('data-side') === 'closed'; }
+  function updateSideBtn() {
+    var b = $('#side-btn'), label = P(sideClosed() ? 'sideShow' : 'sideHide');
+    b.setAttribute('aria-label', label); b.title = label;
+    b.setAttribute('aria-expanded', String(!sideClosed()));
+  }
+  function toggleSide() {
+    var close = !sideClosed();
+    if (close) document.documentElement.setAttribute('data-side', 'closed'); else document.documentElement.removeAttribute('data-side');
+    store.set('side', close ? 'closed' : 'open');
+    updateSideBtn();
+    setTimeout(drawWires, 280);   // линии карты зависят от ширины страницы
+  }
   function updateThemeBtn() {
     var b = $('#theme-btn'), dark = currentTheme() === 'dark';
     var label = P(dark ? 'themeLight' : 'themeDark');
@@ -1228,6 +1241,7 @@
     $('#top-account-label').textContent = label;
     $('#top-ava').innerHTML = avaHtml;
     updateThemeBtn();
+    updateSideBtn();
   }
 
   function setLang(l, fromServer) {
@@ -1278,6 +1292,7 @@
     var lb = e.target.closest('#langs [data-lang]');
     if (lb) { setLang(lb.getAttribute('data-lang')); return; }
     if (e.target.closest('#theme-btn')) setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    if (e.target.closest('#side-btn')) toggleSide();
   });
 
   /* ================= search box ================= */

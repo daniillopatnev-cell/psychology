@@ -95,6 +95,18 @@ img{display:block;max-width:100%}
 .wordmark{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.01em;color:var(--ink);text-decoration:none;flex-shrink:0}
 .brand-sep{width:1px;height:26px;background:var(--line);flex-shrink:0}
 .nav{display:flex;flex-direction:column;gap:4px;padding:16px 10px;flex:1;overflow-y:auto}
+/* левое меню можно скрыть кнопкой в шапке */
+.side-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--graphite);flex-shrink:0;transition:background .2s,color .2s}
+.side-btn:hover{background:var(--soft);color:var(--ink)}
+.side-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.side-btn .chev{transition:transform .25s;transform-box:fill-box;transform-origin:center}
+[data-side="closed"] .side-btn .chev{transform:scaleX(-1)}
+@media (min-width:861px){
+  .side{transition:width .25s ease,border-color .25s,visibility 0s}
+  .side > *{width:95px;flex-shrink:0}
+  .side .nav{flex:1}
+  [data-side="closed"] .side{width:0;overflow:hidden;visibility:hidden;border-right-color:transparent;transition:width .25s ease,border-color .25s,visibility 0s .25s}
+}
 .nav a{
   display:flex;flex-direction:column;align-items:center;gap:6px;
   padding:12px 4px;border-radius:12px;
@@ -584,8 +596,8 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 /* ---------- ассистенты: кот Павлов и Дон Винченцо ---------- */
 .cat{position:fixed;right:28px;bottom:0;z-index:40;pointer-events:none;
   --fur:var(--surface);--ear:#f6c9c4;--blush:#f4a7a0;--nose:#e98b8b;--eye:#fff;--pupil:#141413;
-  --skin:#f1d3b6;--felt:#2c2a28;--band:#7d2622;--shirt:#f3efe6;--gold:#d4a83a;--hair:#2f2925;--wood:#c8a171}
-[data-theme="dark"] .cat{--fur:#26251f;--ear:#7a4a4a;--blush:#a65a58;--nose:#e07f86;--eye:#e8d76a;--skin:#e2bf9e;--felt:#151413;--band:#8e2c27;--shirt:#d9d4c8;--hair:#3a322c}
+  --skin:#f1d3b6;--shirt:#2f3a4a;--collar:#3a4759;--gold:#d4a83a;--hair:#3b332d;--wood:#c8a171}
+[data-theme="dark"] .cat{--fur:#26251f;--ear:#7a4a4a;--blush:#a65a58;--nose:#e07f86;--eye:#e8d76a;--skin:#e2bf9e;--shirt:#24303f;--collar:#2e3b4d;--hair:#4a4038}
 .cat > *{pointer-events:auto}
 .cat .art{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .cat .art .thin{stroke-width:1.3}
@@ -600,10 +612,11 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .cat .art .tail-o{stroke-width:12}
 .cat .art .tail-i{stroke:var(--fur);stroke-width:7.6}
 .cat .art .skin{fill:var(--skin)}
-.cat .art .felt{fill:var(--felt)}
-.cat .art .band{fill:var(--band);stroke-width:1.6}
 .cat .art .shirt{fill:var(--shirt)}
-.cat .art .collar{fill:#fff}
+.cat .art .collar{fill:var(--collar)}
+.cat .art .button,.cat .art .gold{fill:var(--gold);stroke:none}
+.cat .art .hair{fill:var(--hair);stroke-width:1.4}
+.cat .art .gleam{stroke:#fff;stroke-width:3.2;opacity:.75}
 .cat .art .chain,.cat .art .ring{stroke:var(--gold);stroke-width:2.2}
 .cat .art .stubble{stroke:var(--hair);stroke-width:1.7;stroke-dasharray:.1 3.6;opacity:.55}
 .cat .art .lid{fill:var(--skin);stroke-width:1.6}
@@ -621,10 +634,8 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .cat .tail-o,.cat .tail-i{transform-box:view-box;transform-origin:108px 134px;animation:cat-tail 3.2s ease-in-out infinite}
 .cat .ear{transform-box:view-box}
 .cat .ear.l{transform-origin:46px 70px;animation:cat-ear 7s infinite 2s}
-.cat .brows,.cat .hat{transform-box:view-box;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.cat .hat{transform-origin:70px 68px}
+.cat .brows{transform-box:view-box;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .cat-btn:hover .brows,.cat-btn:focus-visible .brows{transform:translateY(-3.5px)}
-.cat-btn:hover .hat,.cat-btn:focus-visible .hat{transform:translateY(-4px) rotate(-5deg)}
 .cat-btn:hover .ear.l{animation:cat-ear .5s 1}
 
 @keyframes cat-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
@@ -757,6 +768,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
   .cat-btn{width:80px;height:80px;transform:translateY(26px)}
   .cat-btn:hover,.cat-btn:focus-visible{transform:translateY(6px) rotate(-4deg)}
   .cat-hint{right:64px;bottom:58px}
+}
+@media (max-width:860px){
+  [data-side="closed"] .side{display:none}
 }
 @media (max-width:640px){
   .cat.open{left:0;right:0}
