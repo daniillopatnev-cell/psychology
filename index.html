@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Пятно — карта психологии</title>
+<meta name="description" content="Карта психологии: все разделы, темы, авторы, словарь терминов, тесты и книги. Бесплатно и без курсов." />
+<meta name="theme-color" content="#fbfbf9" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbfbf9'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='40' fill='%23111'%3E%D0%9F.%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="app">
+
+  <aside class="side" aria-label="Основная навигация">
+    <a class="logo serif" href="#/" aria-label="Пятно — на главную">П<span>.</span></a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-nav="map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 9v3M12 12l-5 4M12 12l5 4"/></svg>
+        Карта
+      </a>
+      <a href="#/sections" data-nav="sections">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+        Разделы
+      </a>
+      <a href="#/authors" data-nav="authors">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        Авторы
+      </a>
+      <a href="#/glossary" data-nav="glossary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg>
+        Словарь
+      </a>
+      <a href="#/tests" data-nav="tests">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>
+        Тесты
+      </a>
+      <a href="#/books" data-nav="books">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M10 5v14M15 6l4 13"/></svg>
+        Книги
+      </a>
+      <a href="#/bookmarks" data-nav="bookmarks">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>
+        Закладки
+      </a>
+    </nav>
+    <div class="side-foot">бесплатно<br/>и без курсов</div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <p id="subtitle">Карта психологии — выбери ветку и начни читать</p>
+      <div class="search-wrap">
+        <form class="search" id="search-form" role="search" autocomplete="off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+          <label class="sr-only" for="q">Поиск по темам, авторам и терминам</label>
+          <input id="q" type="search" placeholder="Найти тему: память, эмоции, Фрейд…" aria-controls="suggest" aria-expanded="false" />
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <div class="suggest" id="suggest" role="listbox" aria-label="Подсказки поиска"></div>
+      </div>
+    </header>
+
+    <div id="view" tabindex="-1"></div>
+
+    <footer class="foot">
+      <span>Пятно — карта психологии. Материалы носят образовательный характер и не заменяют консультацию специалиста.</span>
+      <span>Если вам плохо прямо сейчас — обратитесь за помощью: 8-800-2000-122 (бесплатно, для детей, подростков и родителей) или 112.</span>
+    </footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/sections.js"></script>
+<script src="data/topics/general.js"></script>
+<script src="data/topics/cognitive.js"></script>
+<script src="data/topics/developmental.js"></script>
+<script src="data/topics/social.js"></script>
+<script src="data/topics/psychophysiology.js"></script>
+<script src="data/topics/clinical.js"></script>
+<script src="data/topics/personality.js"></script>
+<script src="data/topics/neuro.js"></script>
+<script src="data/topics/educational.js"></script>
+<script src="data/authors.js"></script>
+<script src="data/glossary.js"></script>
+<script src="data/tests.js"></script>
+<script src="data/books.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
