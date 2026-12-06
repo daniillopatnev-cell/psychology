@@ -418,12 +418,34 @@
         '</section>',
       after: function () {
         drawWires();
-        setTimeout(drawWires, 650);
-        var img = $('#root img');
-        if (img && !img.complete) img.addEventListener('load', drawWires);
+        watchWires();
       }
     };
   }
+
+  /* Линии рисуются по положению узлов. Положение меняется не только при изменении окна:
+     догружается шрифт или картинка, окно Claude меняет ширину, анимация появления доигрывает в фоне.
+     Поэтому следим за размерами всех узлов и перерисовываем линии после любого изменения. */
+  var wiresObs = null, wiresRaf = 0;
+  function redrawWiresSoon() {
+    if (wiresRaf) return;
+    wiresRaf = requestAnimationFrame(function () { wiresRaf = 0; drawWires(); });
+  }
+  function watchWires() {
+    if (wiresObs) wiresObs.disconnect();
+    var map = $('#map');
+    if (!map) return;
+    if (window.ResizeObserver) {
+      wiresObs = new ResizeObserver(redrawWiresSoon);
+      [map, $('#root')].concat($$('.hub, .leaf', map)).forEach(function (el) { if (el) wiresObs.observe(el); });
+    }
+    map.addEventListener('animationend', redrawWiresSoon);
+    var img = $('#root img');
+    if (img && !img.complete) img.addEventListener('load', redrawWiresSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawWiresSoon);
+    setTimeout(redrawWiresSoon, 650);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) redrawWiresSoon(); });
 
   function drawWires() {
     var map = $('#map'), wires = $('#wires');

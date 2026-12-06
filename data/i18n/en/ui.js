@@ -274,18 +274,18 @@ PSY.text('en', 'ui', {
   },
 
   "don": {
-    "name": "Don Vincenzo",
+    "name": "Tony",
     "role": "psychology, no nonsense",
-    "open": "Ask Don Vincenzo",
-    "thinking": "The Don is thinking…",
-    "disclaimer": "The Don is a made-up character, not a therapist.",
-    "hello": "Sit down. I’m Don Vincenzo. Thirty years I kept everything inside, then my wife took me to a therapist — and now here I am, studying psychology. Ask me about topics, terms, researchers. I can quiz you too, capisce?",
+    "open": "Ask Tony",
+    "thinking": "Tony is thinking…",
+    "disclaimer": "Tony is a made-up character, not a therapist.",
+    "hello": "Sit down. I’m Tony. Thirty years I kept everything inside, then my wife took me to a therapist — and now here I am, studying psychology. Ask me about topics, terms, researchers. I can quiz you too, capisce?",
     "helloTopic": "Reading “{t}”? Respect. I can explain it more simply or ask you a question from this section.",
     "greet": [
       "Hey, hey. Come in, sit down. What are we talking about?",
       "Buongiorno. Ask away, I’ve got time."
     ],
-    "who": "I’m Don Vincenzo, a character on this site. I run a little olive-oil shop and read psychology in the evenings. I know all {n} topics, the glossary and the researchers. I look up the answer and show you where to read more.",
+    "who": "I’m Tony, a character on this site. I run a little olive-oil shop and read psychology in the evenings. I know all {n} topics, the glossary and the researchers. I look up the answer and show you where to read more.",
     "thanks": [
       "You’re welcome. My door is always open.",
       "Don’t mention it. We’re practically family now."

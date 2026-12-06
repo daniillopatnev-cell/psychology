@@ -229,9 +229,9 @@ test('кот-ассистент: без ИИ выключен, с ИИ — пр�
     assert.match(req.system[0].text, /You are Pavlov/);
     assert.match(req.system[1].text, /working-memory/);
 
-    // второй ассистент — Дон Винченцо; неизвестный персонаж не принимается
+    // второй ассистент — Тони; неизвестный персонаж не принимается
     await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'ciao' }], persona: 'don', lang: 'en' });
-    assert.match(calls[1].system[0].text, /You are Don Vincenzo/);
+    assert.match(calls[1].system[0].text, /You are Tony, an original character/);
     assert.match(calls[1].system[0].text, /do not imitate/);
     assert.match(calls[1].system[0].text, /Answer in English/);
     assert.equal((await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'a' }], persona: 'tony' })).json.error, 'invalid_persona');
