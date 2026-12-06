@@ -139,8 +139,8 @@ langs.forEach((l) => {
 console.log(`Разделов ${C.sections.length}, тем ${C.topics.length}, авторов ${C.authors.length}, терминов ${C.glossary.length}, книг ${C.books.length}, тестов ${Object.keys(C.tests).length} (${Object.values(C.tests).reduce((a, t) => a + t.length, 0)} вопросов). Языки: ${langs.join(', ')}.`);
 warnings.forEach((w) => console.log('  предупреждение: ' + w));
 if (errors.length) {
-  errors.slice(0, 80).forEach((e) => console.error('  ошибка: ' + e));
-  if (errors.length > 80) console.error(`  … и ещё ${errors.length - 80}`);
+  errors.slice(0, process.env.ALL ? 1e6 : 80).forEach((e) => console.error('  ошибка: ' + e));
+  if (!process.env.ALL && errors.length > 80) console.error(`  … и ещё ${errors.length - 80}`);
   console.error(`Ошибок: ${errors.length}`);
   process.exit(1);
 }

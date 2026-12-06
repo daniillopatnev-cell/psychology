@@ -1023,6 +1023,7 @@
   /* ================= shell (тексты вне страницы) ================= */
   function renderShell() {
     document.documentElement.lang = lang;
+    var logo = $('.logo'); if (logo && logo.firstChild) logo.firstChild.nodeValue = P('logo');
     $$('[data-t]').forEach(function (el) { el.textContent = P(el.getAttribute('data-t')); });
     $$('[data-t-ph]').forEach(function (el) { el.setAttribute('placeholder', P(el.getAttribute('data-t-ph'))); });
     $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', P(el.getAttribute('data-t-aria'))); });
