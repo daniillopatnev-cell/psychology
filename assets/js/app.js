@@ -119,8 +119,20 @@
     if (a.died == null) return P('author.born', { y: a.born });
     return a.born + '–' + a.died;
   };
+  // портрет со свободной лицензией (data/photos.js) или инициал
+  var PH = PSY.photos || {};
   var ava = function (a, cls) {
+    if (PH[a.id]) return '<span class="ava pic photo ' + (cls || '') + '" aria-hidden="true"><img src="assets/img/authors/' + a.id + '.webp?v=' + VERSION + '" alt="" loading="lazy" decoding="async" width="160" height="160" /></span>';
     return '<span class="ava ' + (cls || '') + '" aria-hidden="true">' + esc(surname(a)[0]) + '<i>.</i></span>';
+  };
+  var https = function (u) { return /^https:\/\//.test(u || '') ? u : ''; };
+  // подпись к фото: автор снимка и лицензия — так требуют Creative Commons
+  var photoCredit = function (a) {
+    var p = PH[a.id];
+    if (!p) return '';
+    var link = function (href, text) { return https(href) ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(text) + '</a>' : esc(text); };
+    return '<figcaption class="photo-credit">' + tt('author.photo') + ': ' + link(p.source, p.by) + ' · ' +
+      link(p.licenseUrl, p.license) + ' · Wikimedia Commons</figcaption>';
   };
   var collator = function () { return new Intl.Collator(lang); };
   var isRead = function (id) { return readList.indexOf(id) !== -1; };
@@ -705,7 +717,7 @@
     return {
       nav: 'authors', sub: P('authors.title') + ' / ' + a.name, title: a.name,
       html: '<div class="page">' + crumbs([home(), [P('authors.title'), '#/authors'], [a.name]]) +
-        '<div class="author-hero">' + ava(a) + '<div><div class="kicker">' + esc(a.schoolName) + '</div>' +
+        '<div class="author-hero"><figure class="hero-photo">' + ava(a) + photoCredit(a) + '</figure><div><div class="kicker">' + esc(a.schoolName) + '</div>' +
         '<div class="page-head flush"><div><h1>' + esc(a.name) + '</h1><p>' + esc(a.lead) + '</p></div></div>' +
         '<div class="facts"><span class="pill">' + esc(years(a)) + '</span><span class="pill">' + esc(a.country) + '</span>' +
         '<a class="pill" href="#/authors?school=' + encodeURIComponent(a.school) + '">' + esc(a.schoolName) + '</a></div>' +

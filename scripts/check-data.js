@@ -138,6 +138,19 @@ langs.forEach((l) => {
   Object.keys(X.books || {}).forEach((id) => { if (!B.has(id)) warnings.push(`${l}: лишняя книга ${id}`); });
 });
 
+/* ---------- фото авторов ---------- */
+run(path.join(ROOT, 'data/photos.js'));
+const PH = PSY.photos || {};
+Object.keys(PH).forEach((id) => {
+  const p = PH[id];
+  if (!A.has(id)) err(`фото: нет автора ${id}`);
+  if (!fs.existsSync(path.join(ROOT, 'assets/img/authors', id + '.webp'))) err(`фото ${id}: нет файла assets/img/authors/${id}.webp`);
+  if (!p.by || !p.license || !/^https:\/\/commons\.wikimedia\.org\//.test(p.source || '')) err(`фото ${id}: нужны автор снимка, лицензия и ссылка на Commons`);
+  if (p.licenseUrl && !/^https:\/\//.test(p.licenseUrl)) err(`фото ${id}: ссылка на лицензию должна быть https`);
+});
+fs.readdirSync(path.join(ROOT, 'assets/img/authors')).forEach((f) => { if (!PH[f.replace(/\.webp$/, '')]) warnings.push(`фото ${f} без подписи в data/photos.js`); });
+
+console.log(`Фото авторов: ${Object.keys(PH).length} из ${C.authors.length}.`);
 console.log(`Разделов ${C.sections.length}, тем ${C.topics.length}, авторов ${C.authors.length}, терминов ${C.glossary.length}, книг ${C.books.length}, тестов ${Object.keys(C.tests).length} (${Object.values(C.tests).reduce((a, t) => a + t.length, 0)} вопросов). Языки: ${langs.join(', ')}.`);
 warnings.forEach((w) => console.log('  предупреждение: ' + w));
 if (errors.length) {

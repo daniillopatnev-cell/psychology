@@ -1,0 +1,46 @@
+# Публикация сайта на Firebase Hosting (Google) при каждом push.
+# Один раз нужно добавить в настройках репозитория (Settings → Secrets and variables → Actions):
+#   секрет    FIREBASE_SERVICE_ACCOUNT  — JSON-ключ сервисного аккаунта Firebase
+#   переменную FIREBASE_PROJECT_ID      — ID проекта Firebase, например mindly-psy
+# По желанию: переменные SITE_URL (свой домен) и GOOGLE_SITE_VERIFICATION (код Search Console).
+name: Firebase Hosting
+
+on:
+  push:
+    branches: [main, claude/psychology-site]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Проверка данных и тесты
+        run: |
+          npm run check
+          npm test
+      - name: Сборка dist/
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.web.app', vars.FIREBASE_PROJECT_ID) }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+      - name: Публикация
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live

@@ -34,7 +34,8 @@ test('статика: сайт раздаётся, служебные файлы
   const index = await c('GET', '/');
   assert.equal(index.status, 200);
   assert.match(index.text, /<div id="view"/);
-  assert.match(index.headers.get('content-security-policy'), /script-src 'self' 'sha256-/);
+  assert.match(index.headers.get('content-security-policy'), /script-src 'self'(;| 'sha256-)/);
+  assert.doesNotMatch(index.headers.get('content-security-policy'), /unsafe-inline'[^;]*;[^;]*script|script-src[^;]*unsafe/);
   assert.equal((await c('GET', '/data/core.js')).status, 200);
   assert.equal((await c('GET', '/assets/css/style.css')).headers.get('content-type'), 'text/css; charset=utf-8');
   for (const p of ['/server/server.js', '/package.json', '/.git/config', '/assets/../server/server.js', '/%2e%2e/server/server.js', '/data/../../etc/passwd']) {

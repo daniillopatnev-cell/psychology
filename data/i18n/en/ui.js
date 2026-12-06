@@ -112,6 +112,7 @@ PSY.text('en', 'ui', {
 
   "author": {
     "born": "b. {y}",
+    "photo": "Photo",
     "bc": "BC",
     "ideas": "Key ideas",
     "works": "Major works",

@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/server.js",
     "test": "node --disable-warning=ExperimentalWarning --test server/server.test.js",
-    "check": "node scripts/check-data.js"
+    "check": "node scripts/check-data.js",
+    "build": "node scripts/build-static.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"

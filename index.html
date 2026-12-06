@@ -6,17 +6,7 @@
 <title>Mindly — карта психологии</title>
 <meta name="description" content="Карта психологии: все разделы, темы, авторы, словарь терминов, тесты и книги. Бесплатно и без курсов." />
 <meta name="theme-color" content="#fbfbf9" />
-<script>
-  /* Тема выставляется до отрисовки, чтобы не было вспышки светлого фона */
-  (function () {
-    var t = null;
-    try { t = JSON.parse(localStorage.getItem('psy.theme')); } catch (e) {}
-    if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', t);
-    /* и левое меню — скрыто, если его так оставили */
-    try { if (JSON.parse(localStorage.getItem('psy.side')) === 'closed') document.documentElement.setAttribute('data-side', 'closed'); } catch (e) {}
-  })();
-</script>
+<script src="assets/js/boot.js"></script>
 <link rel="icon" type="image/png" href="assets/img/mindly-favicon.png" />
 <link rel="apple-touch-icon" href="assets/img/mindly-icon.webp" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -113,6 +103,7 @@
 
 <script src="assets/js/config.js"></script>
 <script src="data/core.js"></script>
+<script src="data/photos.js"></script>
 <script src="assets/js/notes.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="data/assistants.js"></script>

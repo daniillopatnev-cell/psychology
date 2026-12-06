@@ -693,13 +693,13 @@ const MIME = {
 };
 const PUBLIC = ['index.html', 'assets', 'data']; // всё остальное (server/, .git и т. д.) не раздаётся
 
-// хеш встроенного скрипта темы — чтобы разрешить в CSP только его
+// встроенных скриптов сейчас нет (тема ставится из assets/js/boot.js); если появятся — в CSP попадут только их хеши
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const inlineHashes = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map((m) => "'sha256-" + crypto.createHash('sha256').update(m[1]).digest('base64') + "'");
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' " + inlineHashes.join(' '),
+  ("script-src 'self' " + inlineHashes.join(' ')).trim(),
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com",
   "img-src 'self' data:",
