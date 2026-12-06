@@ -134,6 +134,33 @@ test('прогресс, закладки, тесты и слияние с бра
   assert.ok(res[0].total >= 4);
 });
 
+test('конспекты: создание, более свежая версия побеждает, удаление и чужие заметки', async () => {
+  const c = client(), other = client();
+  assert.equal((await c('GET', '/api/me/notes')).status, 401);
+  await c('POST', '/api/auth/login', { email: 'boris@example.com', password: 'password-1' });
+  await other('POST', '/api/auth/login', { email: 'vera@example.com', password: 'password-1' });   // регистрации с одного адреса ограничены — берём готовые аккаунты
+
+  assert.equal((await c('PUT', '/api/me/notes/t_memory', { title: '', text: 'Миллер: 7±2', updated: 2000 })).status, 200);
+  assert.equal((await c('PUT', '/api/me/notes/n_abc123', { title: 'Мысли', text: 'про сон', updated: 1000 })).status, 200);
+  assert.equal((await c('PUT', '/api/me/notes/t_no-such-topic', { text: 'x' })).status, 404);
+  assert.equal((await c('PUT', '/api/me/notes/bad', { text: 'x' })).status, 404);
+  assert.equal((await c('PUT', '/api/me/notes/n_abc123', { text: 'я'.repeat(20001) })).json.error, 'note_too_long');
+
+  // старая версия с другого устройства не затирает новую
+  const stale = (await c('PUT', '/api/me/notes/t_memory', { text: 'старое', updated: 1500 })).json;
+  assert.equal(stale.kept, false);
+  let list = (await c('GET', '/api/me/notes')).json.notes;
+  assert.deepEqual(list.map((n) => [n.id, n.topic, n.text]), [['t_memory', 'memory', 'Миллер: 7±2'], ['n_abc123', '', 'про сон']]);
+  assert.equal(list[1].title, 'Мысли');
+
+  // чужие заметки не видны
+  assert.deepEqual((await other('GET', '/api/me/notes')).json.notes, []);
+
+  await c('DELETE', '/api/me/notes/n_abc123', {});
+  list = (await c('GET', '/api/me/notes')).json.notes;
+  assert.deepEqual(list.map((n) => n.id), ['t_memory']);
+});
+
 test('смена пароля выкидывает другие сессии; удаление аккаунта', async () => {
   const a = client(), b = client();
   await a('POST', '/api/auth/register', { name: 'Гена', email: 'gena@example.com', password: 'password-1' });

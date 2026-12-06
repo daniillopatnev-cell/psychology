@@ -127,6 +127,15 @@ db.exec(`
     taken_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   );
   CREATE INDEX IF NOT EXISTS results_user ON test_results(user_id, id);
+  CREATE TABLE IF NOT EXISTS notes (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    note_id     TEXT NOT NULL,
+    topic       TEXT NOT NULL DEFAULT '',
+    title       TEXT NOT NULL DEFAULT '',
+    body        TEXT NOT NULL DEFAULT '',
+    updated     INTEGER NOT NULL,
+    PRIMARY KEY (user_id, note_id)
+  );
 `);
 
 const q = {
@@ -155,7 +164,14 @@ const q = {
   upBest: db.prepare(`INSERT INTO best_scores (user_id, section, score) VALUES (?, ?, ?)
                       ON CONFLICT (user_id, section) DO UPDATE SET score = MAX(score, excluded.score)`),
   addResult: db.prepare('INSERT INTO test_results (user_id, section, score, total) VALUES (?, ?, ?, ?)'),
-  results: db.prepare('SELECT section, score, total, taken_at FROM test_results WHERE user_id = ? ORDER BY id DESC LIMIT 20')
+  results: db.prepare('SELECT section, score, total, taken_at FROM test_results WHERE user_id = ? ORDER BY id DESC LIMIT 20'),
+
+  notes: db.prepare('SELECT note_id AS id, topic, title, body AS text, updated FROM notes WHERE user_id = ? ORDER BY updated DESC'),
+  noteCount: db.prepare('SELECT COUNT(*) AS n FROM notes WHERE user_id = ?'),
+  noteUpdated: db.prepare('SELECT updated FROM notes WHERE user_id = ? AND note_id = ?'),
+  putNote: db.prepare(`INSERT INTO notes (user_id, note_id, topic, title, body, updated) VALUES (?, ?, ?, ?, ?, ?)
+                       ON CONFLICT (user_id, note_id) DO UPDATE SET topic = excluded.topic, title = excluded.title, body = excluded.body, updated = excluded.updated`),
+  delNote: db.prepare('DELETE FROM notes WHERE user_id = ? AND note_id = ?')
 };
 
 function tx(fn) {
@@ -462,6 +478,33 @@ route('POST', /^\/api\/me\/tests$/, true, (ctx) => {
   return [201, { ok: true }];
 });
 route('GET', /^\/api\/me\/tests$/, true, (ctx) => ({ results: q.results.all(ctx.user.id) }));
+
+/* ---------- конспекты ----------
+   Заметка к теме — id «t_<тема>», свободная заметка — «n_<случайные символы>».
+   Из двух версий одной заметки остаётся более поздняя (updated — время правки в браузере). */
+const NOTE_LIMITS = { count: 500, title: 200, text: 20000 };
+route('GET', /^\/api\/me\/notes$/, true, (ctx) => ({ notes: q.notes.all(ctx.user.id) }));
+route('PUT', /^\/api\/me\/notes\/(t_[\w-]{1,80}|n_[a-z0-9]{6,32})$/, true, (ctx) => {
+  const id = ctx.params[0], uid = ctx.user.id, b = ctx.body;
+  const topic = id.startsWith('t_') ? id.slice(2) : '';
+  if (topic && !known.t(topic)) throw new HttpError(404, 'not_found');
+  const title = typeof b.title === 'string' ? b.title : '';
+  const text = typeof b.text === 'string' ? b.text : '';
+  if (title.length > NOTE_LIMITS.title || text.length > NOTE_LIMITS.text) throw bad('note_too_long');
+  const updated = Number.isInteger(b.updated) && b.updated > 0 && b.updated < Date.now() + 864e5 ? b.updated : Date.now();
+  let kept = true;
+  tx(() => {
+    const cur = q.noteUpdated.get(uid, id);
+    if (!cur && q.noteCount.get(uid).n >= NOTE_LIMITS.count) throw bad('too_many_notes');
+    if (cur && cur.updated > updated) { kept = false; return; }   // на сервере уже более свежая версия
+    q.putNote.run(uid, id, topic, title, text, updated);
+  });
+  return { ok: true, kept };
+});
+route('DELETE', /^\/api\/me\/notes\/(t_[\w-]{1,80}|n_[a-z0-9]{6,32})$/, true, (ctx) => {
+  q.delNote.run(ctx.user.id, ctx.params[0]);
+  return { ok: true };
+});
 
 /* ---------- кот-ассистент: ответы Claude ---------- */
 let catOverride; // для тестов: setCatClient(fake)

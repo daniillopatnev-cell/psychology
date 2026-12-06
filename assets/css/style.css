@@ -561,7 +561,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .panel h4{margin-bottom:14px}
 .panel > .muted{margin-bottom:14px}
 .panel.danger{border-color:var(--bad);border-style:dashed;background:transparent}
-.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:24px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:24px}
 .stat-grid > div{padding:20px 4px;display:flex;flex-direction:column;gap:4px}
 .stat-grid > div + div{border-left:1px solid var(--line);padding-left:20px}
 .stat-grid b{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}
@@ -780,4 +780,47 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important;transition:none !important}
   .leaf{opacity:1;transform:none}
+}
+
+/* ================= конспекты ================= */
+.mynote{border:1px solid var(--line);border-radius:28px;padding:24px 26px 18px;margin:0 0 28px;background:var(--surface)}
+.mynote-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mynote-head h2{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500}
+.mynote-head h2 svg,.quote-btn svg,.notes-tools svg,.note-page .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.mynote-head a{font-size:13px;color:var(--graphite);display:inline-flex;align-items:center;gap:6px}
+.mynote-head a svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+.mynote-head a:hover{color:var(--ink)}
+.mynote-hint{font-size:13px;color:var(--graphite);margin:6px 0 14px}
+.note-area{display:block;width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.6;outline:0;transition:border-color .2s}
+.note-area:focus{border-color:var(--ink)}
+.note-area.big{min-height:320px;margin-top:18px}
+.mynote-foot{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--graphite);margin-top:8px;min-height:18px}
+.note-title{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-family:var(--serif);font-size:clamp(30px,4.5vw,48px);line-height:1.1;padding:6px 0 12px;outline:0}
+.note-title:focus{border-bottom-color:var(--ink)}
+.note-h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.5vw,48px);line-height:1.1;margin-top:8px}
+.note-page{max-width:860px}
+.btn.danger.armed{border-color:#c0392b;color:#c0392b}
+.notes-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-12px 0 32px}
+.notes-tools .notes-search{flex:1 1 240px;max-width:380px}
+.notes-tools .btn[disabled]{opacity:.45;pointer-events:none}
+.notes-h{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--graphite);margin:0 0 16px}
+.note-card .note-text{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.note-card small{display:block;font-size:11px;color:var(--graphite);margin-top:6px}
+.quote-btn{position:fixed;z-index:60;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--ink);color:var(--on-ink);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:quote-in .15s ease-out}
+.quote-btn[hidden]{display:none}
+@keyframes quote-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mynote{padding:18px 16px 14px;border-radius:22px}
+  .notes-tools .btn span{display:none}
+  .notes-tools .btn{padding-left:12px;padding-right:12px}
+  .notes-tools .btn.solid span{display:inline}
+}
+@media print{
+  .side,.top,.cat,.toast,.quote-btn,.notes-tools,.crumbs,.btn-row,.related,.aside{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .note-card .note-text{display:block;-webkit-line-clamp:unset;overflow:visible}
+  .note-card{break-inside:avoid}
+  .mynote{border:0;padding:0}
+  .note-area{border:0;padding:0;height:auto!important}
 }

@@ -178,6 +178,19 @@
     });
   }
 
+  /* Конспекты на сервере сайта. Ошибки 4xx (кроме входа и частоты) не повторяем: такую заметку сервер не примет. */
+  function serverNotes() {
+    var soft = function (e) {
+      if (e.status === 401) { auth.user = null; PSY.notes.disconnect(); renderShell(); }
+      if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) return;
+      throw e;
+    };
+    return {
+      list: function () { return api('GET', '/api/me/notes').then(function (r) { return r.notes; }); },
+      put: function (n) { return api('PUT', '/api/me/notes/' + n.id, { title: n.title, text: n.text, updated: n.updated }).catch(soft); },
+      del: function (id) { return api('DELETE', '/api/me/notes/' + id).catch(soft); }
+    };
+  }
   function detectServer() {
     if (location.protocol === 'file:' || CFG.api === false) return Promise.resolve();   // сервера нет — только браузер
     return api('GET', '/api/session').then(function (res) {
@@ -187,6 +200,7 @@
       if (!res.user) return;
       auth.user = res.user;
       applyState(res.state);
+      PSY.notes.connect(serverNotes());
       if (res.user.theme && res.user.theme !== currentTheme()) setTheme(res.user.theme, true);
       if (res.user.lang && PSY.languages.indexOf(res.user.lang) !== -1) { lang = res.user.lang; store.set('lang', lang); }
     }, function () { /* статический хостинг: аккаунтов нет */ });
@@ -271,6 +285,17 @@
       return u.me().then(function (me) {
         if (!me || !me.id || !db) { auth.mode = 'claude-out'; return refreshAccount(); }
         cloud.ref = db.collection('data/users/' + me.id).doc('progress');
+        // конспекты — по документу на заметку: data/users/<id>/progress/notes/<заметка>
+        // если с заметками что-то не так, прогресс всё равно синхронизируется
+        try {
+          var notesCol = cloud.ref.collection('notes');
+          var stop = function (e) { if (e && (e.code === 'quota_exceeded' || e.code === 'invalid_argument')) e.retry = false; throw e; };
+          PSY.notes.connect({
+            list: function () { return notesCol.get().then(function (snap) { return snap.docs.map(function (d) { return Object.assign({}, d.data(), { id: d.id }); }); }); },
+            put: function (n) { return notesCol.doc(n.id).set({ title: n.title, text: n.text, updated: n.updated }).catch(stop); },
+            del: function (id) { return notesCol.doc(id).delete().catch(stop); }
+          });
+        } catch (e) { /* конспекты останутся в браузере */ }
         auth.mode = 'claude'; auth.available = true;
         auth.user = { name: me.name || '', avatar: me.avatarUrl || '' };
         setSync('loading');
@@ -354,7 +379,13 @@
     quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
     retry: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>',
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H9"/></svg>',
-    login: '<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H4"/></svg>'
+    login: '<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H4"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h2"/></svg>',
+    print: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 11h6M9 14.5h6M9 18h3.5"/></svg>'
   };
 
   /* ================= building blocks ================= */
@@ -591,6 +622,7 @@
       '<div class="prose">' + t.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
       (t.life ? '<aside class="life"><h2>' + tt('topic.life') + '</h2><p>' + esc(t.life) + '</p></aside>' : '') +
       '<div class="key"><h2>' + tt('topic.key') + '</h2><ol>' + t.points.map(function (p) { return '<li><span>' + esc(p) + '</span></li>'; }).join('') + '</ol></div>' +
+      noteBox(t) +
       '<div class="btn-row"><button class="btn' + (read ? ' on' : ' solid') + '" data-read="' + t.id + '" aria-pressed="' + read + '">' + ic.check +
       '<span>' + tt(read ? 'topic.isRead' : 'topic.markRead') + '</span></button>' + bmBtn('t', t.id) + '</div>' +
       '<nav class="pager" aria-label="' + tt('topic.neighbours') + '">' +
@@ -615,7 +647,8 @@
     return {
       nav: 'sections', sub: s.title + ' / ' + t.title, title: t.title,
       html: '<div class="page">' + crumbs([home(), [s.title, '#/s/' + s.id], [t.title]]) +
-        '<div class="cols">' + article + aside + '</div>' + rel + '</div>'
+        '<div class="cols">' + article + aside + '</div>' + rel + '</div>',
+      after: function () { bindNoteEditor('t_' + t.id, $('#note-text'), null, $('#note-state'), $('#note-chars')); }
     };
   }
 
@@ -929,6 +962,256 @@
     };
   }
 
+  /* --- Конспекты ---
+     Хранилище и синхронизация — в notes.js; здесь только страницы и поле под статьёй. */
+  var N = PSY.notes;
+  function noteLabel(n) {
+    if (n.topic) return T[n.topic] ? T[n.topic].title : n.topic;
+    return n.title.trim() || P('notes.untitled');
+  }
+  function noteDate(n) {
+    return n.updated ? new Date(n.updated).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  }
+  function noteState() {
+    var st = N.status();
+    return P('notes.state.' + (auth.user && st ? st : 'local'));
+  }
+  function noteBox(t) {
+    var n = N.topicNote(t.id), text = n ? n.text : '';
+    return '<section class="mynote" id="mynote" aria-labelledby="mynote-h">' +
+      '<div class="mynote-head"><h2 id="mynote-h">' + ic.note + tt('notes.mine') + '</h2><a href="#/notes" class="plain">' + tt('notes.all') + ' ' + ic.arrow + '</a></div>' +
+      '<p class="mynote-hint">' + tt('notes.mineHint') + '</p>' +
+      '<textarea id="note-text" class="note-area" rows="' + (text ? 8 : 4) + '" maxlength="' + N.LIMIT.text + '" placeholder="' + tt('notes.placeholder') + '" aria-labelledby="mynote-h">' + esc(text) + '</textarea>' +
+      '<div class="mynote-foot"><span class="note-state" id="note-state" aria-live="polite">' + (n ? esc(noteState()) : '') + '</span><span id="note-chars">' + esc(text ? P('notes.chars', { n: text.length, max: N.LIMIT.text }) : '') + '</span></div>' +
+      '</section>';
+  }
+  // перед уходом со страницы или закрытием вкладки — сохранить без задержки
+  var flushNote = function () {};
+  window.addEventListener('hashchange', function () { flushNote(); flushNote = function () {}; }, true);
+  window.addEventListener('pagehide', function () { flushNote(); });
+  /* Поле ввода с автосохранением. id может быть null (новая заметка) — тогда заметка создаётся с первым символом. */
+  function bindNoteEditor(id, area, titleInput, stateEl, charsEl, onCreate) {
+    if (!area) return;
+    var timer = 0;
+    function grow() { area.style.height = 'auto'; area.style.height = Math.min(Math.max(area.scrollHeight + 2, 120), 900) + 'px'; }
+    function commit() {
+      clearTimeout(timer);
+      var fields = { text: area.value };
+      if (titleInput) fields.title = titleInput.value;
+      var n = id ? N.save(id, fields) : N.create(fields);
+      if (!id && n) { id = n.id; if (onCreate) onCreate(id); }
+      if (!n && (area.value.trim() || (titleInput && titleInput.value.trim())) && N.list().length >= N.LIMIT.count) {
+        toast(P('notes.full', { n: N.LIMIT.count }));
+      }
+      if (stateEl) stateEl.textContent = n ? noteState() : '';
+    }
+    function input() {
+      if (charsEl) charsEl.textContent = area.value ? P('notes.chars', { n: area.value.length, max: N.LIMIT.text }) : '';
+      if (stateEl) stateEl.textContent = P('notes.state.saving');
+      clearTimeout(timer); timer = setTimeout(commit, 500);
+      grow();
+    }
+    area.addEventListener('input', input);
+    area.addEventListener('blur', function () { if (timer) commit(); });
+    if (titleInput) { titleInput.addEventListener('input', input); titleInput.addEventListener('blur', function () { if (timer) commit(); }); }
+    flushNote = function () { if (timer) commit(); };
+    area.setAttribute('data-note', id || '');
+    grow();
+  }
+  // заметки, которые пришли с другого устройства, — показать, если поле сейчас не редактируют
+  N.on(function (what) {
+    $$('.note-state').forEach(function (el) { if (el.textContent) el.textContent = noteState(); });
+    if (what !== 'change' || !M) return;
+    var area = $('#note-text');
+    if (area && document.activeElement !== area && area.getAttribute('data-note')) {
+      var n = N.get(area.getAttribute('data-note'));
+      if (n && n.text !== area.value) area.value = n.text;
+    }
+    if (lastPath === '/notes' && !(document.activeElement && document.activeElement.id === 'notes-q')) renderNotesList();
+  });
+
+  function noteGroups(items) {
+    var topics = items.filter(function (n) { return n.topic && T[n.topic]; });
+    var free = items.filter(function (n) { return !n.topic || !T[n.topic]; });
+    var groups = M.sections.map(function (s) {
+      var list = topics.filter(function (n) { return T[n.topic].section === s.id; });
+      list.sort(function (a, b) { return topicsOf(s.id).indexOf(T[a.topic]) - topicsOf(s.id).indexOf(T[b.topic]); });
+      return { s: s, list: list };
+    }).filter(function (g) { return g.list.length; });
+    return { groups: groups, free: free };
+  }
+  function noteCard(n) {
+    return '<a class="res note-card" href="#/notes/' + esc(n.id) + '"><b>' + esc(noteLabel(n)) + '</b>' +
+      '<p class="note-text">' + esc(n.text) + '</p><small>' + esc(P('notes.updated', { date: noteDate(n) })) + '</small></a>';
+  }
+  function renderNotesList() {
+    var box = $('#notes-list');
+    if (!box) return;
+    var f = norm(($('#notes-q') || {}).value || '').trim();
+    var all = N.list();
+    var items = all.filter(function (n) { return !f || norm(noteLabel(n) + ' ' + n.title + ' ' + n.text).indexOf(f) !== -1; });
+    var g = noteGroups(items);
+    $('#notes-count').textContent = all.length ? P('notes.count', { n: count(all.length, 'note') }) : '';
+    if (!all.length) {
+      box.innerHTML = empty(tt('notes.emptyTitle'), tt('notes.emptyText'), '#/', tt('notes.openMap'));
+      return;
+    }
+    box.innerHTML = !items.length ? '<p class="muted">' + tt('notes.nothing') + '</p>' :
+      (g.groups.length ? '<h2 class="notes-h">' + tt('notes.topics') + '</h2>' + g.groups.map(function (gr) {
+        return '<section class="res-group"><h2><a class="plain" href="#/s/' + gr.s.id + '">' + esc(gr.s.title) + '</a> · ' + gr.list.length + '</h2>' + gr.list.map(noteCard).join('') + '</section>';
+      }).join('') : '') +
+      (g.free.length ? '<section class="res-group"><h2>' + tt('notes.free') + ' · ' + g.free.length + '</h2>' + g.free.map(noteCard).join('') + '</section>' : '');
+  }
+  function notesMarkdown() {
+    var g = noteGroups(N.list());
+    var out = '# ' + P('notes.exportTitle') + '\n\n';
+    g.groups.forEach(function (gr) {
+      out += '# ' + gr.s.title + '\n\n' + N.markdown(gr.list, noteLabel) + '\n';
+    });
+    if (g.free.length) out += '# ' + P('notes.free') + '\n\n' + N.markdown(g.free, noteLabel);
+    return out.replace(/\n{3,}/g, '\n\n');
+  }
+  function viewNotes(m, q) {
+    var note = auth.user ? tt('notes.synced', { name: '<b>' + esc(userName()) + '</b>' })
+      : auth.available ? tt('notes.local', { link: '<a href="#/account">' + tt('notes.localLink') + '</a>' })
+        : tt('notes.localOnly');
+    var tools = '<div class="notes-tools">' +
+      '<label class="field notes-search">' + ic.search + '<input id="notes-q" type="search" autocomplete="off" placeholder="' + tt('notes.filter') + '" aria-label="' + tt('notes.filter') + '" value="' + esc(q.get('q') || '') + '" /></label>' +
+      '<a class="btn solid" href="#/notes/new">' + ic.plus + '<span>' + tt('notes.new') + '</span></a>' +
+      '<button class="btn ghost" id="notes-md" type="button">' + ic.down + '<span>' + tt('notes.export') + '</span></button>' +
+      '<button class="btn ghost" id="notes-copy" type="button">' + ic.copy + '<span>' + tt('notes.copy') + '</span></button>' +
+      '<button class="btn ghost" id="notes-print" type="button">' + ic.print + '<span>' + tt('notes.print') + '</span></button>' +
+      '</div>';
+    return {
+      nav: 'notes', sub: P('notes.subtitle'), title: P('notes.title'),
+      html: '<div class="page notes-page">' + crumbs([home(), [P('notes.title')]]) +
+        head(tt('notes.title'), note + ' <span id="notes-count"></span>') + tools + '<div id="notes-list"></div></div>',
+      after: function () {
+        renderNotesList();
+        var has = N.list().length;
+        ['#notes-md', '#notes-copy', '#notes-print'].forEach(function (s) { $(s).disabled = !has; });
+        $('#notes-q').addEventListener('input', function () {
+          var v = this.value.trim();
+          history.replaceState(null, '', '#/notes' + (v ? '?q=' + encodeURIComponent(v) : ''));
+          renderNotesList();
+        });
+        $('#notes-md').addEventListener('click', function () {
+          var blob = new Blob([notesMarkdown()], { type: 'text/markdown;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = 'mindly-notes.md';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        });
+        $('#notes-copy').addEventListener('click', function () {
+          var md = notesMarkdown();
+          var done = function () { toast(P('notes.copied')); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(done, function () { fallbackCopy(md) && done(); });
+          else if (fallbackCopy(md)) done();
+        });
+        $('#notes-print').addEventListener('click', function () {
+          try { window.print(); } catch (e) { /* печать недоступна */ }
+        });
+      }
+    };
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove(); return ok;
+  }
+  function viewNote(m) {
+    var id = m[1], isNew = id === 'new';
+    var n = isNew ? null : N.get(id);
+    var topic = /^t_/.test(id) ? T[id.slice(2)] : null;
+    var base = { nav: 'notes', sub: P('notes.subtitle'), title: P('notes.title') };
+    if (!isNew && !n && !topic) {
+      base.html = '<div class="page">' + crumbs([home(), [P('notes.title'), '#/notes']]) +
+        empty(tt('notes.title'), tt('notes.notFound'), '#/notes', tt('notes.back')) + '</div>';
+      return base;
+    }
+    if (isNew && N.list().length >= N.LIMIT.count) {
+      base.html = '<div class="page">' + crumbs([home(), [P('notes.title'), '#/notes']]) +
+        empty(tt('notes.title'), tt('notes.full', { n: N.LIMIT.count }), '#/notes', tt('notes.back')) + '</div>';
+      return base;
+    }
+    var text = n ? n.text : '', title = n ? n.title : '';
+    var label = topic ? topic.title : (title.trim() || P(isNew ? 'notes.new' : 'notes.untitled'));
+    base.title = label;
+    base.html = '<div class="page note-page">' + crumbs([home(), [P('notes.title'), '#/notes'], [label]]) +
+      (topic
+        ? '<div class="kicker">' + tt('notes.fromTopic') + ' · <a class="plain" href="#/s/' + topic.section + '">' + esc(S[topic.section].title) + '</a></div>' +
+          '<h1 class="note-h1"><a class="plain" href="#/t/' + topic.id + '">' + esc(topic.title) + '</a></h1>'
+        : '<input id="note-title" class="note-title" maxlength="' + N.LIMIT.title + '" placeholder="' + tt('notes.titlePlaceholder') + '" aria-label="' + tt('notes.titlePlaceholder') + '" value="' + esc(title) + '" />') +
+      '<textarea id="note-text" class="note-area big" maxlength="' + N.LIMIT.text + '" placeholder="' + tt(topic ? 'notes.placeholder' : 'notes.textPlaceholder') + '" aria-label="' + esc(label) + '">' + esc(text) + '</textarea>' +
+      '<div class="mynote-foot"><span class="note-state" id="note-state" aria-live="polite">' + (n ? esc(noteState()) : '') + '</span><span id="note-chars">' + esc(text ? P('notes.chars', { n: text.length, max: N.LIMIT.text }) : '') + '</span></div>' +
+      '<div class="btn-row"><a class="btn ghost" href="#/notes">' + tt('notes.back') + '</a>' +
+      (topic ? '<a class="btn ghost" href="#/t/' + topic.id + '">' + tt('notes.openTopic') + ' ' + ic.arrow + '</a>' : '') +
+      '<button class="btn ghost danger" id="note-del" type="button"' + (n ? '' : ' hidden') + '>' + ic.trash + '<span>' + tt('notes.delete') + '</span></button></div>' +
+      '</div>';
+    base.after = function () {
+      var del = $('#note-del'), cur = isNew ? null : id;
+      bindNoteEditor(cur, $('#note-text'), $('#note-title'), $('#note-state'), $('#note-chars'), function (newId) {
+        cur = newId; del.hidden = false;
+        history.replaceState(null, '', '#/notes/' + newId);
+        lastPath = '/notes/' + newId;
+      });
+      if (isNew && $('#note-title')) $('#note-title').focus();
+      del.addEventListener('click', function () {
+        if (!del.classList.contains('armed')) { del.classList.add('armed'); del.querySelector('span').textContent = P('notes.deleteConfirm'); return; }
+        var area = $('#note-text'); area.value = ''; if ($('#note-title')) $('#note-title').value = '';
+        if (cur) N.remove(cur);
+        toast(P('notes.deleted'));
+        location.hash = '#/notes';
+      });
+    };
+    return base;
+  }
+
+  /* Выделил текст статьи — рядом появляется кнопка «В конспект». */
+  var quoteBtn = document.createElement('button');
+  quoteBtn.type = 'button'; quoteBtn.className = 'quote-btn'; quoteBtn.id = 'quote-btn'; quoteBtn.hidden = true;
+  document.body.appendChild(quoteBtn);
+  var quoteText = '', quoteTimer = 0;
+  function hideQuote() { quoteBtn.hidden = true; quoteText = ''; }
+  function checkSelection() {
+    var sel = window.getSelection && window.getSelection();
+    if (!lastPath || lastPath.indexOf('/t/') !== 0 || !sel || !sel.rangeCount || sel.isCollapsed) return hideQuote();
+    var range = sel.getRangeAt(0), node = range.commonAncestorContainer;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || !el.closest('.article') || el.closest('.mynote, textarea, input, button, .pager, .btn-row')) return hideQuote();
+    var text = sel.toString().replace(/\s+/g, ' ').trim();
+    if (text.length < 2 || text.length > 3000) return hideQuote();
+    var r = range.getBoundingClientRect();
+    if ((!r.width && !r.height) || r.bottom < 0 || r.top > window.innerHeight) return hideQuote();   // выделение ушло за край экрана
+    quoteText = text;
+    if (quoteBtn.hidden) { quoteBtn.innerHTML = ic.note + '<span>' + tt('notes.quote') + '</span>'; quoteBtn.hidden = false; }
+    var w = quoteBtn.offsetWidth, h = quoteBtn.offsetHeight;
+    var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    var top = touch || r.top < h + 16 ? r.bottom + 10 : r.top - h - 10;
+    var left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    quoteBtn.style.top = Math.round(Math.max(8, Math.min(top, window.innerHeight - h - 8))) + 'px';
+    quoteBtn.style.left = Math.round(left) + 'px';
+  }
+  document.addEventListener('selectionchange', function () { clearTimeout(quoteTimer); quoteTimer = setTimeout(checkSelection, 180); });
+  window.addEventListener('scroll', function () { if (!quoteBtn.hidden) checkSelection(); }, { passive: true });
+  quoteBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });   // не снимать выделение
+  quoteBtn.addEventListener('click', function () {
+    var topic = lastPath && lastPath.indexOf('/t/') === 0 ? lastPath.slice(3) : null;
+    if (!topic || !quoteText) return hideQuote();
+    var n = N.quote(topic, quoteText);
+    var sel = window.getSelection(); if (sel) sel.removeAllRanges();
+    hideQuote();
+    if (!n) return toast(P('notes.quoteFail'));
+    var area = $('#note-text');
+    if (area) {
+      area.value = n.text; area.dispatchEvent(new Event('input'));
+      var st = $('#note-state'); if (st) st.textContent = noteState();
+    }
+    toast(P('notes.quoted'));
+  });
+
   /* --- Поиск --- */
   var scoreOf = new WeakMap();
   function search(q) {
@@ -1023,6 +1306,7 @@
   }
   function signedIn(res, msgKey) {
     auth.user = res.user;
+    PSY.notes.connect(serverNotes());
     return api('POST', '/api/me/sync', localState()).then(function (st) {
       applyState(st);
       if (auth.user.lang && auth.user.lang !== lang && PSY.languages.indexOf(auth.user.lang) !== -1) setLang(auth.user.lang, true);
@@ -1040,6 +1324,7 @@
     return '<div class="stat-grid">' +
       '<div><b>' + readList.length + '</b><span>' + tt('account.stats.read') + '</span></div>' +
       '<div><b>' + bmCount + '</b><span>' + tt('account.stats.bookmarks') + '</span></div>' +
+      '<div><b>' + PSY.notes.list().length + '</b><span>' + tt('account.stats.notes') + '</span></div>' +
       '<div><b>' + tKeys.length + '</b><span>' + tt('account.stats.tests') + '</span></div>' +
       '<div><b>' + avg + '%</b><span>' + tt('account.stats.avg') + '</span></div></div>';
   }
@@ -1157,7 +1442,7 @@
     base.after = function () {
       $('#logout').addEventListener('click', function () {
         api('POST', '/api/auth/logout').catch(function () {}).then(function () {
-          auth.user = null; clearLocal(); renderShell(); toast(P('account.loggedOut')); render();
+          auth.user = null; clearLocal(); PSY.notes.disconnect(true); renderShell(); toast(P('account.loggedOut')); render();
         });
       });
       bindForm($('#name-form'), function (d) {
@@ -1171,7 +1456,7 @@
       });
       bindForm($('#del-form'), function (d) {
         return api('DELETE', '/api/me', { password: d.delpass }).then(function () {
-          auth.user = null; clearLocal(); renderShell(); toast(P('account.deleted')); location.hash = '#/';
+          auth.user = null; clearLocal(); PSY.notes.disconnect(true); renderShell(); toast(P('account.deleted')); location.hash = '#/';
         });
       });
       var box = $('#recent');
@@ -1203,6 +1488,8 @@
     [/^\/test\/([\w-]+)$/, viewTest],
     [/^\/books\/?$/, viewBooks],
     [/^\/bookmarks\/?$/, viewBookmarks],
+    [/^\/notes\/?$/, viewNotes],
+    [/^\/notes\/(new|t_[\w-]+|n_[a-z0-9]+)$/, viewNote],
     [/^\/search\/?$/, viewSearch],
     [/^\/account\/?$/, viewAccount]
   ];
