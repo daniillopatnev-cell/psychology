@@ -43,5 +43,13 @@ PSY.text('en', 'books', {
   "maslach-truth": {"title":"The Truth About Burnout","by":"Christina Maslach, Michael Leiter","note":"Why burnout is a problem of organisations, not just of individuals."},
   "pink-drive": {"title":"Drive","by":"Daniel Pink","note":"Intrinsic motivation at work for a general audience: autonomy, mastery, purpose."},
   "kahneman-noise": {"title":"Noise","by":"Daniel Kahneman, Olivier Sibony, Cass Sunstein","note":"Why professional judgements vary so much and how to fix it."},
-  "reason-error": {"title":"Human Error","by":"James Reason","note":"A classic on the nature of error and the safety of complex systems."}
+  "reason-error": {"title":"Human Error","by":"James Reason","note":"A classic on the nature of error and the safety of complex systems."},
+  "frumkina-psycholinguistics": {"title":"Psycholinguistics","by":"Revekka Frumkina","note":"A Russian textbook on how speech production and comprehension are studied (in Russian)."},
+  "pinker-instinct": {"title":"The Language Instinct","by":"Steven Pinker","note":"A lively defence of the idea of an innate language faculty."},
+  "deutscher-glass": {"title":"Through the Language Glass","by":"Guy Deutscher","note":"How language affects the perception of colour and space, without the exaggerations."},
+  "chomsky-language-mind": {"title":"Language and Mind","by":"Noam Chomsky","note":"Lectures on what linguistics tells us about the nature of the mind."},
+  "sacks-voices": {"title":"Seeing Voices","by":"Oliver Sacks","note":"The world of the deaf, sign language and the cost of language deprivation."},
+  "weinberg-gould": {"title":"Foundations of Sport and Exercise Psychology","by":"Robert Weinberg, Daniel Gould","note":"The standard sport psychology textbook: motivation, anxiety, teams, injuries."},
+  "csikszentmihalyi-flow": {"title":"Flow: The Psychology of Optimal Experience","by":"Mihaly Csikszentmihalyi","note":"The main book on flow: when and why we become truly absorbed."},
+  "gallwey-inner-game": {"title":"The Inner Game of Tennis","by":"W. Timothy Gallwey","note":"A classic on how to stop getting in your own way with thoughts during play."}
 });

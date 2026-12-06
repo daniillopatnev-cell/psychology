@@ -693,5 +693,47 @@ PSY.text('en', 'authors', {
     "bio": ["A professor at Harvard Business School. She started out as an engineer, working with the architect Buckminster Fuller.", "Studying hospital teams, she found that the best teams reported more errors, and formulated the concept of psychological safety."],
     "ideas": ["Psychological safety", "Team learning", "Intelligent failures"],
     "works": ["The Fearless Organization (2018)", "Right Kind of Wrong (2023)"]
+  },
+  "chomsky": {
+    "name": "Noam Chomsky", "country": "USA",
+    "lead": "Linguist whose ideas about an innate language faculty helped launch the cognitive revolution.",
+    "bio": ["Born in 1928 in Philadelphia. He spent nearly his entire academic career at the Massachusetts Institute of Technology.", "In 1959 he published a scathing review of Skinner's Verbal Behavior, which became a symbol of psychology's turn from behaviourism to the study of the mind.", "He is also widely known as a political writer and critic of foreign policy and the media."],
+    "ideas": ["Generative grammar", "Universal grammar", "Poverty of the stimulus argument", "Competence versus performance"],
+    "works": ["Syntactic Structures (1957)", "Aspects of the Theory of Syntax (1965)", "Language and Mind (1968)"]
+  },
+  "whorf": {
+    "name": "Benjamin Lee Whorf", "country": "USA",
+    "lead": "Linguist whose name is attached to the hypothesis that language shapes thought.",
+    "bio": ["Trained as a chemical engineer, he worked all his life as a fire prevention inspector for an insurance company and pursued linguistics on the side.", "He studied Native American languages, especially Hopi, and studied with Edward Sapir at Yale.", "He noticed that words affect behaviour: workers smoked near \"empty\" gasoline drums, although the vapour in them is more dangerous than the gasoline itself."],
+    "ideas": ["Linguistic relativity", "Time and grammar in Hopi", "Grammar and habitual thought"],
+    "works": ["The Relation of Habitual Thought and Behavior to Language (1939)", "Language, Thought, and Reality (collection, 1956)"]
+  },
+  "dehaene": {
+    "name": "Stanislas Dehaene", "country": "France",
+    "lead": "Cognitive neuroscientist who studies how the brain learns to read and count.",
+    "bio": ["Trained as a mathematician, he moved to brain research and earned a doctorate in cognitive psychology.", "He heads a cognitive neuroimaging lab near Paris and teaches at the Collège de France.", "He showed how learning to read reshapes the visual cortex and writes widely about what brain science offers schools."],
+    "ideas": ["Visual word form area", "Neuronal recycling", "Number sense", "Global workspace theory of consciousness"],
+    "works": ["The Number Sense (1997)", "Reading in the Brain (2007)", "How We Learn (2018)"]
+  },
+  "bialystok": {
+    "name": "Ellen Bialystok", "country": "Canada",
+    "lead": "Psychologist who studies how bilingualism affects thinking across the lifespan.",
+    "bio": ["Professor at York University in Toronto.", "She studies language and executive functions in bilingual children, adults and older people.", "Her findings on a bilingual \"cognitive advantage\" became famous and set off one of the loudest debates in the psychology of language."],
+    "ideas": ["Bilingualism and executive function", "Cognitive reserve", "Metalinguistic awareness in bilingual children"],
+    "works": ["In Other Words (1994, with Kenji Hakuta)", "Bilingualism in Development (2001)"]
+  },
+  "stokoe": {
+    "name": "William Stokoe", "country": "USA",
+    "lead": "Linguist who showed that American Sign Language is a full language.",
+    "bio": ["A specialist in medieval English literature, he began teaching at Gallaudet College for the deaf (now a university) in 1955.", "At first he did not know sign language; watching his students, he realised their language had its own strict structure.", "His work long met resistance, even among teachers of the deaf, but in time it changed attitudes to sign languages worldwide."],
+    "ideas": ["Structure of a sign: handshape, location, movement", "Sign language as a full language", "Stokoe notation"],
+    "works": ["Sign Language Structure (1960)", "A Dictionary of American Sign Language (1965, with co-authors)"]
+  },
+  "csikszentmihalyi": {
+    "name": "Mihaly Csikszentmihalyi", "country": "USA",
+    "lead": "Psychologist who developed the theory of flow and helped found positive psychology.",
+    "bio": ["Born in 1934 in Fiume (now Rijeka, Croatia) to a Hungarian family; as a child he lived through the Second World War.", "In 1956 he moved to the USA, studied and worked for many years at the University of Chicago.", "Together with Martin Seligman he stood at the origins of positive psychology."],
+    "ideas": ["Flow", "Experience sampling method", "Autotelic personality", "Creativity as a system"],
+    "works": ["Beyond Boredom and Anxiety (1975)", "Flow (1990)", "Creativity (1996)"]
   }
 });

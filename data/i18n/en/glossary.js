@@ -121,5 +121,22 @@ PSY.text('en', 'glossary', {
   "transformational-leadership": ["Transformational leadership", "A style in which the leader inspires people with a shared purpose and helps them grow."],
   "swiss-cheese-model": ["Swiss cheese model", "Reason's model: an accident happens when the weak spots of several layers of defence line up."],
   "validity": ["Validity", "The extent to which a method measures what it is meant to measure and predicts the intended outcome."],
-  "structured-interview": ["Structured interview", "A job interview with questions set in advance and a common rating scale."]
+  "structured-interview": ["Structured interview", "A job interview with questions set in advance and a common rating scale."],
+  "overregularization": ["Overregularization", "Applying a grammatical rule where there is an exception: goed, foots."],
+  "critical-period": ["Critical period", "A stage of development when a skill is learned most easily; for native grammar, early childhood."],
+  "linguistic-relativity": ["Linguistic relativity", "The Sapir–Whorf hypothesis: language influences thought and perception. Supported in its weak form."],
+  "garden-path": ["Garden-path sentence", "A sentence whose first likely parse turns out wrong, forcing the reader to reanalyse it."],
+  "n400": ["N400", "A negative EEG wave about 400 ms after a word; larger the more unexpected the word's meaning."],
+  "dyslexia": ["Dyslexia", "A lasting difficulty with accurate and fluent word reading despite normal intelligence and teaching."],
+  "phonological-awareness": ["Phonological awareness", "The ability to hear and pick out the sounds in words; a key foundation for reading."],
+  "code-switching": ["Code-switching", "Mixing two languages within one conversation or sentence; it follows rules."],
+  "sign-language": ["Sign language", "A natural language of deaf communities with its own grammar, where words are built from handshape, location and movement."],
+  "flow": ["Flow", "A state of full absorption in a task that demands nearly all of one's skills (Csikszentmihalyi)."],
+  "yerkes-dodson": ["Yerkes–Dodson law", "Performance rises with arousal up to an optimum and then falls (the \"inverted U\")."],
+  "choking": ["Choking under pressure", "A sudden drop in a well-learned skill at an important moment, often from consciously controlling movements."],
+  "motor-imagery": ["Motor imagery", "Mentally performing a movement without moving; the basis of mental practice."],
+  "motivational-climate": ["Motivational climate", "The atmosphere a coach or teacher creates: valuing progress (mastery) or beating others (performance)."],
+  "group-cohesion": ["Group cohesion", "A group's tendency to stick together in pursuit of shared goals; can be task or social cohesion."],
+  "social-loafing": ["Social loafing", "Reduced individual effort in a group where personal contribution is not visible."],
+  "fear-of-reinjury": ["Fear of reinjury", "Anxiety about getting hurt again that holds a person back from returning to full training."]
 });

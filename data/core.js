@@ -21,13 +21,13 @@ PSY.core = {
     {"id":"social","branch":"fund","status":"open"},
     {"id":"psychophysiology","branch":"fund","status":"open"},
     {"id":"history","branch":"fund","status":"open"},
-    {"id":"psycholinguistics","branch":"fund","status":"soon"},
+    {"id":"psycholinguistics","branch":"fund","status":"open"},
     {"id":"clinical","branch":"applied","status":"open","popular":true},
     {"id":"personality","branch":"applied","status":"open"},
     {"id":"neuro","branch":"applied","status":"open"},
     {"id":"educational","branch":"applied","status":"open"},
     {"id":"work","branch":"applied","status":"open"},
-    {"id":"sport","branch":"applied","status":"soon"}
+    {"id":"sport","branch":"applied","status":"open"}
   ],
   topics: [
     {"id":"sensation","section":"general","authors":["wundt"]},
@@ -126,7 +126,19 @@ PSY.core = {
     {"id":"psychological-safety","section":"work","authors":["edmondson"]},
     {"id":"leadership","section":"work","authors":["lewin"]},
     {"id":"human-error","section":"work","authors":[]},
-    {"id":"selection","section":"work","authors":[]}
+    {"id":"selection","section":"work","authors":[]},
+    {"id":"language-acquisition","section":"psycholinguistics","authors":["chomsky","vygotsky"]},
+    {"id":"linguistic-relativity","section":"psycholinguistics","authors":["whorf"]},
+    {"id":"sentence-processing","section":"psycholinguistics","authors":[]},
+    {"id":"dyslexia","section":"psycholinguistics","authors":["dehaene"]},
+    {"id":"bilingualism","section":"psycholinguistics","authors":["bialystok"]},
+    {"id":"sign-languages","section":"psycholinguistics","authors":["stokoe","sacks"]},
+    {"id":"flow","section":"sport","authors":["csikszentmihalyi"]},
+    {"id":"competitive-anxiety","section":"sport","authors":[]},
+    {"id":"mental-practice","section":"sport","authors":[]},
+    {"id":"athlete-motivation","section":"sport","authors":["deci","dweck"]},
+    {"id":"team-cohesion","section":"sport","authors":["bandura"]},
+    {"id":"injury-recovery","section":"sport","authors":[]}
   ],
   schools: ["philosophy","early","psychoanalysis","behaviorism","gestalt","soviet","development","humanistic","clinical","social","cognitive","personality","brain","learning","work"],
   authors: [
@@ -203,7 +215,13 @@ PSY.core = {
     {"id":"mayo","born":1880,"died":1949,"school":"work"},
     {"id":"maslach","born":1946,"died":null,"school":"work"},
     {"id":"hackman","born":1940,"died":2013,"school":"work"},
-    {"id":"edmondson","born":1959,"died":null,"school":"work"}
+    {"id":"edmondson","born":1959,"died":null,"school":"work"},
+    {"id":"chomsky","born":1928,"died":null,"school":"cognitive"},
+    {"id":"whorf","born":1897,"died":1941,"school":"cognitive"},
+    {"id":"dehaene","born":1965,"died":null,"school":"brain"},
+    {"id":"bialystok","born":1948,"died":null,"school":"cognitive"},
+    {"id":"stokoe","born":1919,"died":2000,"school":"cognitive"},
+    {"id":"csikszentmihalyi","born":1934,"died":2021,"school":"humanistic"}
   ],
   glossary: [
     {"id":"agnosia","topic":"agnosia"},
@@ -326,7 +344,24 @@ PSY.core = {
     {"id":"transformational-leadership","topic":"leadership"},
     {"id":"swiss-cheese-model","topic":"human-error"},
     {"id":"validity","topic":"selection"},
-    {"id":"structured-interview","topic":"selection"}
+    {"id":"structured-interview","topic":"selection"},
+    {"id":"overregularization","topic":"language-acquisition"},
+    {"id":"critical-period","topic":"language-acquisition"},
+    {"id":"linguistic-relativity","topic":"linguistic-relativity"},
+    {"id":"garden-path","topic":"sentence-processing"},
+    {"id":"n400","topic":"sentence-processing"},
+    {"id":"dyslexia","topic":"dyslexia"},
+    {"id":"phonological-awareness","topic":"dyslexia"},
+    {"id":"code-switching","topic":"bilingualism"},
+    {"id":"sign-language","topic":"sign-languages"},
+    {"id":"flow","topic":"flow"},
+    {"id":"yerkes-dodson","topic":"competitive-anxiety"},
+    {"id":"choking","topic":"competitive-anxiety"},
+    {"id":"motor-imagery","topic":"mental-practice"},
+    {"id":"motivational-climate","topic":"athlete-motivation"},
+    {"id":"group-cohesion","topic":"team-cohesion"},
+    {"id":"social-loafing","topic":"team-cohesion"},
+    {"id":"fear-of-reinjury","topic":"injury-recovery"}
   ],
   tests: {
     general: [1,2,0,1,2,1,2],
@@ -339,7 +374,9 @@ PSY.core = {
     neuro: [2,0,1,1,1,1],
     history: [1,2,1,0,2,1],
     work: [1,2,0,1,2,1],
-    educational: [1,0,1,1,1,1]
+    educational: [1,0,1,1,1,1],
+    psycholinguistics: [2,1,1,0,2,1],
+    sport: [1,2,0,2,1,1]
   },
   books: [
     {"id":"myers-psychology","year":1986,"level":"textbook","section":"general"},
@@ -384,6 +421,14 @@ PSY.core = {
     {"id":"maslach-truth","year":1997,"level":"start","section":"work","author":"maslach"},
     {"id":"pink-drive","year":2009,"level":"start","section":"work"},
     {"id":"kahneman-noise","year":2021,"level":"deep","section":"work","author":"kahneman"},
-    {"id":"reason-error","year":1990,"level":"deep","section":"work"}
+    {"id":"reason-error","year":1990,"level":"deep","section":"work"},
+    {"id":"frumkina-psycholinguistics","year":2001,"level":"textbook","section":"psycholinguistics"},
+    {"id":"pinker-instinct","year":1994,"level":"start","section":"psycholinguistics"},
+    {"id":"deutscher-glass","year":2010,"level":"start","section":"psycholinguistics"},
+    {"id":"chomsky-language-mind","year":1968,"level":"deep","section":"psycholinguistics","author":"chomsky"},
+    {"id":"sacks-voices","year":1989,"level":"start","section":"psycholinguistics","author":"sacks"},
+    {"id":"weinberg-gould","year":1995,"level":"textbook","section":"sport"},
+    {"id":"csikszentmihalyi-flow","year":1990,"level":"start","section":"sport","author":"csikszentmihalyi"},
+    {"id":"gallwey-inner-game","year":1974,"level":"start","section":"sport"}
   ]
 };

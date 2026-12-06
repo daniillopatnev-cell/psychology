@@ -37,8 +37,7 @@ PSY.text('en', 'sections', {
   },
   "psycholinguistics": {
     "title": "Psycholinguistics",
-    "desc": "How we understand and produce speech, how children acquire language and how language is linked to thought.",
-    "planned": ["How children acquire language", "The linguistic relativity hypothesis", "How the brain understands a sentence", "Reading and dyslexia", "Bilingualism", "Sign languages"]
+    "desc": "How we understand and produce speech, how children acquire language and how language is linked to thought."
   },
   "clinical": {
     "title": "Clinical",
@@ -62,8 +61,7 @@ PSY.text('en', 'sections', {
   },
   "sport": {
     "title": "Sport psychology",
-    "desc": "Motivation, focus and stress in sport: how the mind helps and hinders performance.",
-    "planned": ["Flow", "Pre-competition anxiety", "Mental rehearsal", "Athlete motivation", "Team cohesion", "Recovering from injury"]
+    "desc": "Motivation, focus and stress in sport: how the mind helps and hinders performance."
   }
 });
 PSY.text('en', 'schools', {
