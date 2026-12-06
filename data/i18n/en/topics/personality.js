@@ -135,3 +135,16 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "big-five": { "life": "After a hard week one friend goes to a party to “recharge” while another switches off the phone and reads — high and low extraversion. One packs a suitcase from a list days ahead, the other throws things in an hour before leaving — different levels of conscientiousness. Neither pole is “better”: what matters is whether your way of life suits your traits." },
+  "freud-structure": { "life": "You want to eat the whole cake (the id), an inner voice says “you should be ashamed” (the superego), and you decide to have one slice and go for a walk (the ego). Even though Freud's theory is scientifically shaky, this picture of an inner argument helps many people make sense of their own hesitation." },
+  "jung": { "life": "The question “are you an introvert or an extrovert?” is Jung's legacy. And in films and fairy tales we recognise recurring figures — the wise mentor, the hero, the trickster — which Jung called archetypes. Popular “16 types” tests grew out of his ideas but aren't scientifically reliable: your type can change when you retake the test." },
+  "maslow": { "life": "A student who hasn't slept or eaten finds it hard to think about self-actualisation — first they want to sleep. Yet people can create and help others even in harsh conditions, so the “pyramid” isn't a strict ladder. It's useful as a reminder that basic needs matter too." },
+  "rogers-self": { "life": "A child who is loved “only when they do well at school” grows up feeling valuable only for their achievements, and as an adult may take every mistake very hard. Saying “you're upset, and that's okay” instead of “stop crying” is an example of the acceptance Rogers talked about." },
+  "self-esteem": { "life": "High self-esteem built on other people's likes can collapse after one nasty comment. A steadier attitude to yourself doesn't depend on every judgement: “I made a mistake, but I'm okay.” Praise for specific effort helps more than a general “you're the best”." },
+  "locus-of-control": { "life": "After failing an exam, one student says “the lecturer fails everyone”, another says “I started revising too late.” The second sees what they can change next time. An internal locus of control helps you act — but it's important not to blame yourself for what really wasn't up to you." },
+  "temperament": { "life": "In one family, one child is loud and sociable from birth while another is cautious and slow to warm up to anything new. That's temperament, and you can't “remake” it, but you can adapt: give the cautious child time to settle in and the active one more chances to move." },
+  "meaning": { "life": "Work that used to feel like a routine becomes easier once you see whom it helps. Frankl wrote that meaning can be found in what we do, in love, and even in how we bear unavoidable suffering. Sometimes a simple question helps: “What, or who, am I doing this for?”" }
+});

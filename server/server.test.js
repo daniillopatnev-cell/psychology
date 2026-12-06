@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'psy-test-'));
 process.env.DB_PATH = path.join(dir, 'test.db');
-const { server, db } = require('./server.js');
+const { server, db, setCatClient } = require('./server.js');
 
 let base;
 test.before(() => new Promise((resolve) => server.listen(0, '127.0.0.1', () => { base = 'http://127.0.0.1:' + server.address().port; resolve(); })));
@@ -199,4 +199,60 @@ test('cookie для сайта на другом домене: SameSite=None; Se
   assert.match(res.cookie, /SameSite=None/);
   assert.match(res.cookie, /Secure/);
   assert.equal(res.acao, 'https://site.example');
+});
+
+test('кот-ассистент: без ИИ выключен, с ИИ — проверка входа, сообщений и отказов', async () => {
+  const c = client();
+  setCatClient(null);
+  assert.equal((await c('GET', '/api/session')).json.cat, undefined);
+  // регистраций с одного IP уже много (лимит), входим под пользователем из теста выше
+  assert.equal((await c('POST', '/api/auth/login', { email: 'boris@example.com', password: 'password-1' })).status, 200);
+  assert.equal((await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'привет' }] })).json.error, 'cat_off');
+
+  const calls = [];
+  let next = { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '…' }, { type: 'text', text: 'Мур. Смотри [[t:working-memory]].' }] };
+  setCatClient({ beta: { messages: { create: async (req) => { calls.push(req); return next; } } } });
+  try {
+    assert.equal((await c('GET', '/api/session')).json.cat, true);
+    assert.equal((await client()('POST', '/api/cat', { messages: [{ role: 'user', content: 'x' }] })).status, 401);
+
+    const ok = await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'Что такое рабочая память?' }], lang: 'uk', page: 'working-memory' });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.json.reply, 'Мур. Смотри [[t:working-memory]].');
+    const req = calls[0];
+    assert.equal(req.model, 'claude-opus-5-5');
+    assert.deepEqual(req.betas, ['server-side-fallback-2026-07-01']);
+    assert.equal(req.fallbacks, 'default');
+    assert.deepEqual(req.system[0].cache_control, { type: 'ephemeral' });
+    assert.match(req.system[0].text, /working-memory: /);
+    assert.match(req.system[0].text, /українською/);
+    assert.match(req.system[1].text, /working-memory/);
+
+    // неизвестная страница просто не добавляет контекст
+    await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'a' }], page: '../etc' });
+    assert.equal(calls[1].system.length, 1);
+
+    for (const bad of [
+      [],
+      [{ role: 'assistant', content: 'a' }],
+      [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }],
+      [{ role: 'user', content: 'a' }, { role: 'user', content: 'b' }],
+      [{ role: 'user', content: 'x'.repeat(1501) }],
+      [{ role: 'user', content: '   ' }],
+      Array.from({ length: 13 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'a' })),
+      'привет'
+    ]) {
+      assert.equal((await c('POST', '/api/cat', { messages: bad })).json.error, 'invalid_messages', JSON.stringify(bad).slice(0, 40));
+    }
+
+    next = { stop_reason: 'refusal', content: [] };
+    assert.deepEqual((await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'a' }] })).json, { refusal: true });
+
+    setCatClient({ beta: { messages: { create: async () => { throw new Error('boom'); } } } });
+    const down = await c('POST', '/api/cat', { messages: [{ role: 'user', content: 'a' }] });
+    assert.equal(down.status, 503);
+    assert.equal(down.json.error, 'cat_unavailable');
+  } finally {
+    setCatClient(null);
+  }
 });

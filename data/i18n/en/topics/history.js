@@ -135,3 +135,16 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "pre-scientific": { "life": "Words like “phlegmatic”, “sanguine” and “melancholy” come from ancient physicians who explained character by the balance of fluids in the body. The theory was abandoned long ago, but the words live on — just as we say “follow your heart”, though we feel with the brain." },
+  "wundt-lab": { "life": "When a fitness tracker measures your reaction time, or an online test records how many milliseconds you took to press a key, that's a direct descendant of the experiments in Wundt's laboratory. The idea is simple and still works: the mind can be studied by measuring, not only by reflecting." },
+  "functionalism": { "life": "“What is this for?” is the functionalists' central question. What are habits for? So we don't waste effort on routine actions: you brush your teeth on autopilot while thinking about something else. James advised forming useful habits deliberately and early — after that they carry you along." },
+  "behaviorism-history": { "life": "Points, badges and “7-day streaks” in language-learning apps are pure behaviourism: behaviour is reinforced immediately and in small steps. Reward charts with stickers for children and shop loyalty schemes work the same way." },
+  "gestalt-history": { "life": "You read a logo made of a few separate strokes as one whole shape, and you see dots placed close together as a group. Web and app designers deliberately use these Gestalt laws — proximity, similarity, closure — so an interface “reads” at a glance." },
+  "psychoanalysis-history": { "life": "A “Freudian slip”, “repression”, “projection”, “being in denial” — psychoanalytic words have long been part of everyday speech. Many of Freud's ideas haven't held up scientifically, but the thought that we don't always know why we act as we do, and that talking can help, has become part of ordinary life." },
+  "humanistic-history": { "life": "When a good teacher or friend listens without interrupting or judging and then says back in their own words what they heard to check they've understood — that's Rogers's approach. Active listening is now taught to managers, doctors and helpline volunteers." },
+  "soviet-psychology": { "life": "A child counting on their fingers and later in their head is travelling the path “from outer to inner” described by Vygotsky and Galperin. Clubs and teams where beginners learn alongside more experienced people rest on the same idea: development happens through shared activity." },
+  "replication-crisis": { "life": "A headline like “Scientists prove power poses make you more confident” may rest on a single small study that later failed to replicate. Before believing a striking claim, it's worth asking: how many participants were there, has the result been repeated, and what do reviews of many studies say?" }
+});

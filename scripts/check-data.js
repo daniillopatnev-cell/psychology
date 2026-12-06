@@ -49,6 +49,7 @@ C.glossary.forEach((g) => { if (!T.has(g.topic)) err(`термин ${g.id}: не
 C.books.forEach((b) => {
   if (!S.has(b.section)) err(`книга ${b.id}: нет раздела ${b.section}`);
   if (b.author && !A.has(b.author)) err(`книга ${b.id}: нет автора ${b.author}`);
+  if (b.free && (!['archive', 'gutenberg'].includes(b.free) || !b.freeQuery || !PSY.languages.includes(b.freeLang))) err(`книга ${b.id}: free — нужен источник archive/gutenberg, freeQuery и freeLang`);
 });
 Object.keys(C.tests).forEach((sid) => { if (!S.has(sid)) err(`тест: нет раздела ${sid}`); });
 
@@ -103,6 +104,7 @@ langs.forEach((l) => {
     const x = X.topics && X.topics[t.id];
     if (!x || !nonEmpty(x.title) || !nonEmpty(x.lead) || !Array.isArray(x.body) || !x.body.length || !Array.isArray(x.points) || !x.points.length) return err(`${l}: тема ${t.id}`);
     if (x.body.some((p) => !nonEmpty(p)) || x.points.some((p) => !nonEmpty(p))) err(`${l}: тема ${t.id} — пустой абзац`);
+    if (!nonEmpty(x.life)) err(`${l}: тема ${t.id} — нет блока «В жизни» (life)`);
     const r = ru.topics[t.id];
     if (l !== 'ru' && r && (r.body.length !== x.body.length || r.points.length !== x.points.length)) warnings.push(`${l}: тема ${t.id} — ${x.body.length}/${x.points.length} абзацев/пунктов, в ru ${r.body.length}/${r.points.length}`);
   });

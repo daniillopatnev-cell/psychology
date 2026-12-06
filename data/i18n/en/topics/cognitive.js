@@ -135,3 +135,16 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "cognitive-revolution": { "life": "When you say “my head is full” or “I need to process this”, you're thinking like a cognitivist without noticing: picturing the mind as a system that takes in, stores and processes information. The metaphor came from the age of the first computers and has settled firmly into everyday speech." },
+  "working-memory": { "life": "Working out change in your head while keeping up a conversation is hard: working memory holds only a few items. That's why a shopping list is better written down and a complex instruction better split into steps. It's also why, under stress, something that seemed obvious a minute ago “goes right out of your head”." },
+  "selective-attention": { "life": "You're looking for a friend in a red jacket in a crowd — and suddenly you notice everything red around you but have no idea what anyone else is wearing. Attention works like a spotlight: what falls in the beam gets processed, the rest is filtered out. That's why magicians distract you at just the right moment." },
+  "false-memory": { "life": "A family story you've heard many times can gradually start to feel like your own memory, complete with images, smells and details. You can sincerely “remember” something that never happened. That's why eyewitness accounts are checked, and why confidence in a memory doesn't prove it's accurate." },
+  "heuristics": { "life": "After news of a plane crash many people are afraid to fly, even though the drive to the airport is more dangerous — that's the availability heuristic: what comes to mind easily seems more likely. And a price tag reading “was 2000, now 999” works thanks to anchoring on the first number you see." },
+  "prospect-theory": { "life": "Losing a 20-pound note feels worse than finding one feels good — losses weigh more than gains. That's why shops say “don't miss out on the discount”, and why we cling to bad purchases and failing projects: admitting the loss hurts more than carrying on investing." },
+  "dual-process": { "life": "Asked “a bat and a ball cost 1.10 in total, and the bat costs 1.00 more than the ball; how much is the ball?”, the fast system instantly says “10 cents”, and only the slow one, checking, finds the right answer: 5 cents. Impulse buys are the fast system at work; comparing phone plans in a spreadsheet is the slow one." },
+  "categorization": { "life": "Ask people to “name a bird” and almost everyone says “sparrow” or “robin”, not “penguin” or “ostrich”: categories in our heads have typical members — prototypes. That's why a whale feels “a bit like a fish”, and why it's hard to take seriously that a tomato is botanically a berry." },
+  "problem-solving": { "life": "You need to hang a picture and there's no hammer — and many people won't think of knocking the nail in with the heel of a heavy boot: the object is “stuck” in its usual function. It helps to step away, rephrase the problem or explain it to a friend; the solution often appears in the middle of explaining." }
+});

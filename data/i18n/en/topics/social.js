@@ -135,3 +135,16 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "conformity": { "life": "In a lift everyone faces the doors — and you'll stand the same way even if another way is more comfortable. When friends rave about a film you didn't like, it's tempting to stay quiet or agree. A single dissenter nearby is enough to weaken group pressure sharply, which is why the person who first says “actually, I see it differently” is so valuable." },
+  "obedience": { "life": "An employee carries out a dubious instruction from the boss, saying “I'm just doing what I was told.” Responsibility seems to move upwards, and the steps towards wrongdoing are small. What protects you is the habit of asking “why?” and deciding in advance what you won't agree to, whoever gives the order." },
+  "attribution": { "life": "Someone cuts you up on the road — “What an idiot!” You cut someone up — “I was rushing to the hospital and didn't see them.” We explain other people's actions by their character and our own by circumstances. A useful question before judging: “What situation could make a normal person do the same?”" },
+  "dissonance": { "life": "You buy an expensive phone, then read a bad review — and suddenly you value its camera even more and go looking for good reviews. A smoker says “my grandad smoked and lived to ninety.” That's how we ease the unpleasant clash between an action and a belief — often by changing the belief rather than the action." },
+  "bystander": { "life": "Someone collapses in an underground passage, dozens of people walk past, and each assumes someone else will help. If you need help, pick out one person: “You, in the blue jacket — call an ambulance!” That removes the diffusion of responsibility." },
+  "stereotypes": { "life": "“Girls aren't good with technology”, “programmers are all introverts” — labels like these save mental effort but stop us seeing people. Even a reminder of a stereotype before a test can lower the score of someone it targets. That's why getting to know actual people matters, and why work should be judged on its merits, not by a label." },
+  "persuasion": { "life": "“Only 2 rooms left at this price!”, “10,000 people have already bought this”, a free sample in a shop — that's scarcity, social proof and reciprocity. When you spot one of these tactics, it's worth pausing to ask: “Would I buy this if I weren't in a hurry and couldn't see the counter?”" },
+  "groupthink": { "life": "In a meeting everyone nods along to the boss's plan, and the doubts come out later by the coffee machine. It helps when the leader speaks last, someone is assigned to play devil's advocate, and ideas are first written down anonymously — then the group sees more options." },
+  "stanford-prison": { "life": "A newly promoted manager, a colleague only yesterday, quickly starts speaking in a different tone, and a group soon splits into “us” and “them”. Roles and settings strongly shape behaviour — though, as later analyses of the experiment showed, they don't automatically turn people into tyrants: a lot depends on what is expected of them." }
+});

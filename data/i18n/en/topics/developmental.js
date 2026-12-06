@@ -120,3 +120,15 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "piaget-stages": { "life": "Pour juice from a wide glass into a tall narrow one and a four-year-old will say there's more juice now, while a seven-year-old laughs: “It's the same juice!” That's conservation of quantity. And a baby who squeals with delight at peekaboo is just mastering the idea that a hidden face hasn't vanished for ever." },
+  "zpd": { "life": "A child can't do a tricky jigsaw alone but manages when an adult hints: “Start with the edges, look for the straight sides.” A week later they do it without help. A good hint isn't a ready-made answer but just enough support to take one step further." },
+  "attachment": { "life": "In a new playground a toddler plays but keeps glancing back at their parent and runs to them when scared — the parent is a “secure base”. Echoes of attachment show up in adults too: some feel calm when a partner goes away, others get anxious without messages, and others pull back when things get too close." },
+  "erikson-stages": { "life": "A teenager trying out styles, friend groups and dream careers is searching for an identity, not being “flaky”. And a person in their sixties who happily teaches their grandchildren or writes a memoir is working on integrity: taking stock of their life and accepting it as their own." },
+  "age-crises": { "life": "A three-year-old answers every “let's get dressed” with “No, I do it myself!”, even if they wanted to go out a moment ago. It isn't naughtiness but the crisis of age three: the child is discovering that they have a will of their own. Offering a choice helps: “The red jacket or the blue one?”" },
+  "theory-of-mind": { "life": "A two-year-old playing hide-and-seek covers their eyes and is sure no one can see them. A five-year-old can already keep a secret and play pranks: they understand that others have their own knowledge and beliefs. Without this there'd be no surprise parties — and no polite white lie of “I love the present”." },
+  "adolescence": { "life": "A teenager knows riding without a helmet is dangerous but takes the risk anyway with friends around: the brain systems that seek reward mature earlier than those for self-control, and the presence of peers boosts the pull towards risk. That's why respect and clear agreements work better with teenagers than “because I said so”." },
+  "aging": { "life": "An older person may take longer to recall an actor's name but tends to read people better than the young and handle conflict more calmly. Processing speed declines, while vocabulary and life experience keep growing. A foreign language, dancing or simply staying sociable helps keep the mind in shape at any age." }
+});

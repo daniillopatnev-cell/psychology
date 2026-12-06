@@ -1,11 +1,15 @@
 /* Структура базы знаний: связи, годы, ответы тестов. Тексты на каждом языке — в data/i18n/<язык>/. */
 window.PSY = window.PSY || {};
-/* Тексты подключаются вызовами PSY.text(язык, вид, {id: текст}) из файлов data/i18n/<язык>/*.js */
+/* Тексты подключаются вызовами PSY.text(язык, вид, {id: текст}) из файлов data/i18n/<язык>/*.js.
+   Повторный вызов для того же id дополняет объект (так к темам добавлен блок «В жизни»). */
 PSY.i18n = PSY.i18n || {};
 PSY.text = function (lang, kind, obj) {
   var L = PSY.i18n[lang] = PSY.i18n[lang] || {};
   var bucket = L[kind] = L[kind] || {};
-  Object.keys(obj).forEach(function (k) { bucket[k] = obj[k]; });
+  var plain = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
+  Object.keys(obj).forEach(function (k) {
+    bucket[k] = plain(bucket[k]) && plain(obj[k]) ? Object.assign({}, bucket[k], obj[k]) : obj[k];
+  });
 };
 PSY.languages = ['ru', 'uk', 'en'];
 PSY.core = {
@@ -340,8 +344,8 @@ PSY.core = {
   books: [
     {"id":"myers-psychology","year":1986,"level":"textbook","section":"general"},
     {"id":"rubinstein-foundations","year":1940,"level":"textbook","section":"general","author":"rubinstein"},
-    {"id":"vygotsky-thought-language","year":1934,"level":"deep","section":"general","author":"vygotsky"},
-    {"id":"james-principles","year":1890,"level":"deep","section":"general","author":"james"},
+    {"id":"vygotsky-thought-language","year":1934,"level":"deep","section":"general","author":"vygotsky","free":"archive","freeQuery":"Выготский Мышление и речь 1934","freeLang":"ru"},
+    {"id":"james-principles","year":1890,"level":"deep","section":"general","author":"james","free":"gutenberg","freeQuery":"Principles of Psychology James","freeLang":"en"},
     {"id":"kahneman-thinking","year":2011,"level":"start","section":"cognitive","author":"kahneman"},
     {"id":"solso-cognitive","year":1979,"level":"textbook","section":"cognitive"},
     {"id":"lewis-undoing","year":2016,"level":"start","section":"cognitive"},
@@ -374,7 +378,7 @@ PSY.core = {
     {"id":"zimnyaya-pedagogical","year":1997,"level":"textbook","section":"educational"},
     {"id":"schultz-history","year":1969,"level":"textbook","section":"history"},
     {"id":"yaroshevsky-history","year":1966,"level":"textbook","section":"history"},
-    {"id":"sechenov-reflexes","year":1863,"level":"deep","section":"history","author":"sechenov"},
+    {"id":"sechenov-reflexes","year":1863,"level":"deep","section":"history","author":"sechenov","free":"archive","freeQuery":"Сеченов Рефлексы головного мозга","freeLang":"ru"},
     {"id":"horney-neurotic","year":1937,"level":"deep","section":"history","author":"horney"},
     {"id":"edmondson-fearless","year":2018,"level":"start","section":"work","author":"edmondson"},
     {"id":"maslach-truth","year":1997,"level":"start","section":"work","author":"maslach"},

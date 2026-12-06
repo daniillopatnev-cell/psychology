@@ -110,7 +110,7 @@
   };
   var testSections = function () { return M.sections.filter(function (s) { return M.tests[s.id]; }); };
   var minutes = function (t) {
-    var words = (t.lead + ' ' + t.body.join(' ') + ' ' + t.points.join(' ')).split(/\s+/).length;
+    var words = (t.lead + ' ' + t.body.join(' ') + ' ' + t.points.join(' ') + ' ' + (t.life || '')).split(/\s+/).length;
     return Math.max(2, Math.round(words / 160));
   };
   var surname = function (a) { var p = a.name.split(' '); return p[p.length - 1]; };
@@ -129,7 +129,7 @@
 
   /* ================= account / server ================= */
   var API = String(CFG.api || '').replace(/\/$/, '');
-  var auth = { available: false, user: null };
+  var auth = { available: false, user: null, cat: false };
 
   function api(method, path, body) {
     var opts = { method: method, credentials: 'include', headers: { 'Accept': 'application/json' } };
@@ -175,6 +175,7 @@
     return api('GET', '/api/session').then(function (res) {
       if (!res || !('user' in res)) return;   // ответил не наш сервер
       auth.available = true;
+      auth.cat = !!res.cat;
       if (!res.user) return;
       auth.user = res.user;
       applyState(res.state);
@@ -445,6 +446,7 @@
       (authors.length ? '<span>' + authors.map(function (a) { return '<a href="#/a/' + a.id + '">' + esc(a.name) + '</a>'; }).join(', ') + '</span>' : '') +
       '</div>' +
       '<div class="prose">' + t.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      (t.life ? '<aside class="life"><h2>' + tt('topic.life') + '</h2><p>' + esc(t.life) + '</p></aside>' : '') +
       '<div class="key"><h2>' + tt('topic.key') + '</h2><ol>' + t.points.map(function (p) { return '<li><span>' + esc(p) + '</span></li>'; }).join('') + '</ol></div>' +
       '<div class="btn-row"><button class="btn' + (read ? ' on' : ' solid') + '" data-read="' + t.id + '" aria-pressed="' + read + '">' + ic.check +
       '<span>' + tt(read ? 'topic.isRead' : 'topic.markRead') + '</span></button>' + bmBtn('t', t.id) + '</div>' +
@@ -690,6 +692,27 @@
   }
 
   /* --- Книги --- */
+  /* Ссылки «где читать»: открытые каталоги и, для общественного достояния, полный текст */
+  var bookQuery = function (b) {
+    var first = b.by.split(/,| и | і | and /)[0].replace(/\s+(et al\.?|и соавторы|та співавтори|та ін\.?)$/i, '').trim().split(' ');
+    return b.title + ' ' + first[first.length - 1];
+  };
+  var FREE = {
+    archive: 'https://archive.org/search?query=',
+    gutenberg: 'https://www.gutenberg.org/ebooks/search/?query='
+  };
+  function bookLinks(b) {
+    var q = encodeURIComponent(bookQuery(b));
+    var a = function (href, label, title, cls) {
+      return '<a class="blink' + (cls ? ' ' + cls : '') + '" href="' + href + '" target="_blank" rel="noopener noreferrer" title="' + title + '">' + label + ' <span aria-hidden="true">↗</span></a>';
+    };
+    return '<div class="blinks" role="group" aria-label="' + tt('books.whereLabel', { t: esc(b.title) }) + '">' +
+      (b.free ? a(FREE[b.free] + encodeURIComponent(b.freeQuery), tt('books.free') + (b.freeLang && b.freeLang !== lang ? ' · ' + tt('books.origLang.' + b.freeLang) : ''), tt('books.freeTitle'), 'free') : '') +
+      a('https://openlibrary.org/search?q=' + q, tt('books.library'), tt('books.libraryTitle')) +
+      a('https://www.google.com/search?tbm=bks&q=' + q, tt('books.preview'), tt('books.previewTitle')) +
+      '</div>';
+  }
+
   function viewBooks(m, q) {
     var lvl = q.get('level') || '', sec = q.get('s') || '';
     var link = function (l, s) {
@@ -711,10 +734,11 @@
         '<div class="filter-group"><span>' + tt('books.section') + '</span><div class="pills"><a class="pill" href="' + link(lvl, '') + '" aria-current="' + (!sec) + '">' + tt('books.all') + '</a>' +
         secs.map(function (s) { return '<a class="pill" href="' + link(lvl, s.id) + '" aria-current="' + (sec === s.id) + '">' + esc(s.title) + '</a>'; }).join('') +
         '</div></div></div>' +
+        '<p class="books-note">' + tt('books.readNote') + '</p>' +
         (list.length ? '<ul class="blist">' + list.map(function (b) {
           var by = b.author && A[b.author] ? '<a href="#/a/' + b.author + '">' + esc(b.by) + '</a>' : esc(b.by);
-          return '<li><span class="yr">' + b.year + '</span><div><h3>' + esc(b.title) + '</h3><div class="by">' + by +
-            ' · <a href="#/s/' + b.section + '">' + esc(S[b.section].title) + '</a></div><p>' + esc(b.note) + '</p></div>' +
+          return '<li id="b-' + b.id + '"><span class="yr">' + b.year + '</span><div><h3>' + esc(b.title) + '</h3><div class="by">' + by +
+            ' · <a href="#/s/' + b.section + '">' + esc(S[b.section].title) + '</a></div><p>' + esc(b.note) + '</p>' + bookLinks(b) + '</div>' +
             '<span class="tag">' + tt('books.levels.' + b.level) + '</span></li>';
         }).join('') + '</ul>' : empty(tt('books.emptyTitle'), tt('books.emptyText'), '#/books', tt('books.allBooks'))) + '</div>'
     };
@@ -1018,6 +1042,7 @@
     else { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
     lastPath = path;
     if (out.after) out.after();
+    document.dispatchEvent(new CustomEvent('psy:render', { detail: { path: path, topic: path.indexOf('/t/') === 0 ? path.slice(3) : null } }));
   }
 
   /* ================= shell (тексты вне страницы) ================= */
@@ -1048,6 +1073,7 @@
     loadLang(l).then(function () {
       lang = l; store.set('lang', l);
       build(); renderShell(); render(true); drawWires();
+      document.dispatchEvent(new CustomEvent('psy:lang'));
       if (!fromServer) remote('PATCH', '/api/me', { lang: l });
     }, function () { toast(P('account.errors.network')); }).then(function () { if (btn) btn.classList.remove('busy'); });
   }
@@ -1133,6 +1159,19 @@
     if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); qInput.focus(); }
   });
 
+  /* ================= мост для кота-ассистента (assets/js/cat.js) ================= */
+  PSY.app = {
+    model: function () { return M; },
+    lang: function () { return lang; },
+    ui: function () { return X.ui; },
+    tt: tt, P: P, esc: esc, norm: norm, count: count, years: years,
+    isRead: isRead,
+    readCount: function () { return readList.length; },
+    auth: function () { return { available: auth.available, user: auth.user, cat: auth.cat }; },
+    api: api,
+    search: search
+  };
+
   /* ================= boot ================= */
   detectServer().then(function () {
     return loadLang(lang).catch(function (e) {
@@ -1142,6 +1181,7 @@
     });
   }).then(function () {
     build(); renderShell(); render();
+    document.dispatchEvent(new CustomEvent('psy:ready'));
   }, function (e) {
     view.innerHTML = '<div class="page"><div class="empty-state"><h3>Не удалось загрузить данные / Не вдалося завантажити дані / Failed to load data</h3><p>' + esc(e.message) + '</p></div></div>';
   });

@@ -120,3 +120,15 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "learning-theories": { "life": "A language app that praises you for every correct word is behaviourism; a textbook that links a new rule to one you already know is cognitivism; a conversation club where you learn by talking with people who speak better than you is the cultural-historical approach. Good teaching usually combines all three." },
+  "spacing": { "life": "Before an exam it's better to go over 30 words for ten minutes on Monday, Wednesday and Saturday than for an hour straight the night before. Anki flashcards, or paper cards in Leitner boxes, do the scheduling for you: words you know come back less and less often, hard ones more often." },
+  "retrieval-practice": { "life": "After reading a section, close the book and try to retell it aloud or write down the main points from memory — uncomfortable, but it sticks far better than rereading. A good method is explaining the topic to a friend or a cat: whatever you can't explain is where the gaps are." },
+  "self-determination": { "life": "A child happily draws until they start being paid for each picture — then the interest may fade. To keep motivation alive, it helps to offer choice (“which task do you want to start with?”), explain the point and celebrate progress, not just marks." },
+  "mindset": { "life": "“You're so clever” after a top mark feels nice but teaches a child to avoid hard problems so as not to lose the “clever” label. “You found a good way to solve it” or “I can see how much you practised” points to what can be developed. And “I can't do it yet” instead of “I can't do it” is a small but useful change." },
+  "cognitive-load": { "life": "Furniture instructions with labels right on the drawing are clearer than a drawing on one page and the text on another. When you're learning something new, turn off notifications and close extra tabs: working memory isn't elastic, and every little thing takes a share of attention." },
+  "learning-styles": { "life": "“I'm a visual learner, I need to see everything” is a popular belief, but research doesn't show that learning “in your style” gives better results. A map is easier to learn by looking, pronunciation by listening, a dance by moving. And combining words with pictures helps almost everyone." },
+  "galperin": { "life": "When learning to drive, you first say it out loud — “mirror, signal, look over your shoulder” — then whisper it, then do it silently and automatically. That's the step-by-step formation of an action. A good checklist in the first lessons is exactly the orienting basis Galperin described." }
+});

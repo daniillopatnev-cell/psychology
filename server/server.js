@@ -1,7 +1,8 @@
 'use strict';
 /*
  * Пятно — сервер: раздаёт сайт и хранит аккаунты.
- * Без внешних зависимостей: node:http + встроенный SQLite (Node 22.5+).
+ * node:http + встроенный SQLite (Node 22.5+). Единственная внешняя зависимость — @anthropic-ai/sdk,
+ * и она нужна только коту-ассистенту с ИИ: без неё сервер работает как обычно.
  *
  *   PORT=8080 node server/server.js
  *
@@ -14,6 +15,13 @@
  *                    вместе с COOKIE_SECURE=1 cookie ставится с SameSite=None,
  *                    чтобы браузер отправлял её с сайта на другом домене
  *   TRUST_PROXY      1 — брать IP клиента из X-Forwarded-For (за nginx и т. п.)
+ *
+ * Кот-ассистент с ИИ (необязательно; без него кот отвечает по базе сайта прямо в браузере):
+ *   ANTHROPIC_API_KEY  ключ Claude API (или ANTHROPIC_AUTH_TOKEN / профиль `ant auth login` с CAT_AI=1)
+ *   CAT_AI           0 — выключить ИИ даже при наличии ключа; 1 — включить без переменной с ключом
+ *   CAT_MODEL        модель (claude-opus-5-5)
+ *   CAT_DAILY_LIMIT  сколько ответов ИИ в сутки на весь сервер (500)
+ *   CAT_USER_LIMIT   сколько ответов в час на одного пользователя (30)
  */
 
 const http = require('node:http');
@@ -40,6 +48,9 @@ const MAX_BODY = 64 * 1024;
 const LANGS = ['ru', 'uk', 'en'];
 const THEMES = ['light', 'dark'];
 const BM_TYPES = { t: 'topics', a: 'authors', g: 'glossary' };
+const CAT_MODEL = process.env.CAT_MODEL || 'claude-opus-5-5';
+const CAT_DAILY_LIMIT = Number(process.env.CAT_DAILY_LIMIT) || 500;
+const CAT_USER_LIMIT = Number(process.env.CAT_USER_LIMIT) || 30;
 
 /* ---------- справочник: какие id вообще существуют ---------- */
 function loadCore() {
@@ -319,7 +330,9 @@ route('GET', /^\/api\/me$/, true, (ctx) => ({ user: publicUser(ctx.user), state:
 /* То же, что /api/me, но без ошибки для гостя: сайт так узнаёт, что сервер есть. */
 route('GET', /^\/api\/session$/, false, (ctx) => {
   const s = currentSession(ctx.req);
-  return s ? { user: publicUser(s.user), state: stateOf(s.user.id) } : { user: null };
+  const out = s ? { user: publicUser(s.user), state: stateOf(s.user.id) } : { user: null };
+  if (catClient()) out.cat = true;
+  return out;
 });
 
 route('POST', /^\/api\/auth\/register$/, false, async (ctx) => {
@@ -450,6 +463,148 @@ route('POST', /^\/api\/me\/tests$/, true, (ctx) => {
 });
 route('GET', /^\/api\/me\/tests$/, true, (ctx) => ({ results: q.results.all(ctx.user.id) }));
 
+/* ---------- кот-ассистент: ответы Claude ---------- */
+let catOverride; // для тестов: setCatClient(fake)
+let catSdk;      // { client, Anthropic } после первого обращения
+function catClient() {
+  if (catOverride !== undefined) return catOverride;
+  if (catSdk !== undefined) return catSdk && catSdk.client;
+  const flag = process.env.CAT_AI;
+  const wanted = flag === '1' || (flag !== '0' && !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN));
+  catSdk = null;
+  if (wanted) {
+    try {
+      const Anthropic = require('@anthropic-ai/sdk').default;
+      catSdk = { client: new Anthropic(), Anthropic };
+    } catch (e) {
+      console.warn('Кот без ИИ: не удалось подключить @anthropic-ai/sdk (npm install):', e.message);
+    }
+  }
+  return catSdk && catSdk.client;
+}
+function setCatClient(c) { catOverride = c; }
+
+// названия тем и короткие тексты на всех языках — для подсказки модели
+const TEXTS = (() => {
+  const ctx = {};
+  ctx.window = ctx;
+  const run = (f) => vm.runInNewContext(fs.readFileSync(f, 'utf8'), ctx, { filename: path.relative(ROOT, f) });
+  run(path.join(ROOT, 'data', 'core.js'));
+  const core = ctx.PSY.core;
+  const sections = [...new Set(core.topics.map((t) => t.section))];
+  for (const l of LANGS) {
+    const dir = path.join(ROOT, 'data', 'i18n', l);
+    ['sections', 'authors'].concat(sections.map((sec) => 'topics/' + sec)).forEach((f) => {
+      const file = path.join(dir, f + '.js');
+      if (fs.existsSync(file)) run(file);
+    });
+  }
+  return { core, i18n: ctx.PSY.i18n };
+})();
+
+const CAT_PERSONA = {
+  ru: 'Отвечай по-русски.',
+  uk: 'Відповідай українською.',
+  en: 'Answer in English.'
+};
+const catSystemCache = new Map();
+function catSystem(lang) {
+  if (catSystemCache.has(lang)) return catSystemCache.get(lang);
+  const X = TEXTS.i18n[lang] || TEXTS.i18n.ru;
+  const bySection = TEXTS.core.sections.filter((sec) => sec.status === 'open').map((sec) => {
+    const title = (X.sections[sec.id] || {}).title || sec.id;
+    const topics = TEXTS.core.topics.filter((t) => t.section === sec.id)
+      .map((t) => '  - ' + t.id + ': ' + ((X.topics[t.id] || {}).title || t.id)).join('\n');
+    return title + '\n' + topics;
+  }).join('\n');
+  const authors = TEXTS.core.authors.map((a) => a.id + ': ' + ((X.authors[a.id] || {}).name || a.id)).join('; ');
+  const text = [
+    'You are Pavlov, a calm, witty cat who helps people study psychology on "Pyatno", a free study site (a map of psychology with topics, authors, a glossary, tests and books).',
+    CAT_PERSONA[lang] || CAT_PERSONA.ru,
+    'Style: friendly, a little playful (an occasional "mrr" is fine, never more than one per answer), but accurate. Keep answers short: usually 2–5 sentences, at most about 120 words. Use plain text; **bold** for a key term is allowed; no headings and no tables.',
+    'Content: explain psychology concepts, theories, experiments and researchers accurately, at a beginner level unless asked for more. Say so when the evidence is weak or contested (for example, learning styles or the original Hawthorne effect). If you are not sure, say so instead of inventing names, dates or numbers.',
+    'Links: when a site topic fits the question, point to it with the marker [[t:topic-id]] using an id from the list below; for a researcher use [[a:author-id]]. Use only ids from the lists; never invent ids or URLs. One or two links per answer are enough.',
+    'Boundaries: you are not a therapist. Do not diagnose people or recommend medication. If someone describes their own distress, respond warmly and suggest talking to a professional or someone they trust. If they mention suicide, self-harm, or being in danger, gently urge them to contact local emergency services (112 in Europe, including Ukraine and Russia; 911 in the US) or a crisis line right now, and keep the reply focused on their safety.',
+    'Stay on the topic of psychology and studying it; politely steer unrelated requests back.',
+    '',
+    'Site topics by section (id: title):',
+    bySection,
+    '',
+    'Researchers (id: name): ' + authors
+  ].join('\n');
+  catSystemCache.set(lang, text);
+  return text;
+}
+function catPageContext(lang, topicId) {
+  if (!topicId || !known.t(topicId)) return null;
+  const X = TEXTS.i18n[lang] || TEXTS.i18n.ru;
+  const t = X.topics[topicId];
+  if (!t) return null;
+  return 'The user is now reading the topic "' + t.title + '" (' + topicId + ').\n' + t.lead + '\n' + t.body.join('\n') + '\nKey points: ' + t.points.join(' ');
+}
+
+let catDay = { date: '', n: 0 };
+function catDailyAllowed() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (catDay.date !== d) catDay = { date: d, n: 0 };
+  if (catDay.n >= CAT_DAILY_LIMIT) return false;
+  catDay.n++;
+  return true;
+}
+
+function cleanCatMessages(v) {
+  if (!Array.isArray(v) || !v.length || v.length > 12) throw bad('invalid_messages');
+  return v.map((m, i) => {
+    const role = m && m.role, content = m && typeof m.content === 'string' ? m.content.trim() : '';
+    if (role !== (i % 2 ? 'assistant' : 'user')) throw bad('invalid_messages');
+    if (!content || content.length > 1500) throw bad('invalid_messages');
+    return { role, content };
+  });
+}
+
+route('POST', /^\/api\/cat$/, true, async (ctx) => {
+  const client = catClient();
+  if (!client) throw new HttpError(404, 'cat_off');
+  const messages = cleanCatMessages(ctx.body.messages);
+  if (messages[messages.length - 1].role !== 'user') throw bad('invalid_messages');
+  const lang = optLang(ctx.body.lang) || ctx.user.lang || 'ru';
+  if (limited('cat:' + ctx.user.id, CAT_USER_LIMIT, 60 * 60 * 1000)) throw new HttpError(429, 'rate_limited');
+  if (!catDailyAllowed()) throw new HttpError(429, 'cat_tired');
+
+  const system = [{ type: 'text', text: catSystem(lang), cache_control: { type: 'ephemeral' } }];
+  const page = catPageContext(lang, typeof ctx.body.page === 'string' ? ctx.body.page : null);
+  if (page) system.push({ type: 'text', text: page });
+
+  const Anthropic = catSdk && catSdk.Anthropic;
+  let resp;
+  try {
+    resp = await client.beta.messages.create({
+      model: CAT_MODEL,
+      max_tokens: 4000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low' },
+      system,
+      messages
+    });
+  } catch (e) {
+    catDay.n = Math.max(0, catDay.n - 1);
+    if (Anthropic) {
+      if (e instanceof Anthropic.NotFoundError) { console.error('Кот: модель не найдена —', CAT_MODEL); throw new HttpError(503, 'cat_unavailable'); }
+      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) { console.error('Кот: ключ API не принят'); throw new HttpError(503, 'cat_unavailable'); }
+      if (e instanceof Anthropic.RateLimitError) throw new HttpError(503, 'cat_busy');
+      if (e instanceof Anthropic.APIConnectionError) throw new HttpError(503, 'cat_unavailable');
+      if (e instanceof Anthropic.APIError) { console.error('Кот: ошибка API', e.status, e.message); throw new HttpError(502, 'cat_unavailable'); }
+    }
+    console.error('Кот:', e);
+    throw new HttpError(503, 'cat_unavailable');
+  }
+  if (resp.stop_reason === 'refusal') return { refusal: true };
+  const reply = (resp.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+  if (!reply) throw new HttpError(502, 'cat_unavailable');
+  return { reply: reply.slice(0, 4000) };
+});
+
 async function handleApi(req, res, pathname) {
   if (ALLOWED_ORIGINS.length && req.headers.origin && ALLOWED_ORIGINS.includes(req.headers.origin)) {
     res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
@@ -575,4 +730,4 @@ if (require.main === module) {
   process.on('SIGTERM', stop);
 }
 
-module.exports = { server, db };
+module.exports = { server, db, setCatClient };

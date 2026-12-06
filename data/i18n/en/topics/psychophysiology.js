@@ -120,3 +120,15 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "neuron": { "life": "You snatch your hand away from a hot pan before you even feel the pain: the signal races along nerve fibres and loops back through the spinal cord without waiting for the brain to “decide”. And a leg that has “gone to sleep” tingles because squashed nerves temporarily stop conducting impulses properly." },
+  "neurotransmitters": { "life": "Coffee wakes you up because caffeine blocks receptors for adenosine, a substance that builds up during the day and makes you sleepy. And phone notifications are so gripping partly because unpredictable rewards strongly engage the dopamine system — the one involved in anticipating and seeking rewards." },
+  "nervous-system": { "life": "Before a presentation your mouth goes dry, your heart pounds and you need the loo — that's the sympathetic system getting the body ready for “fight or flight”. After a big lunch you feel drowsy — the parasympathetic system has taken over: “rest and digest”. Breathing out more slowly than you breathe in helps shift from the first to the second." },
+  "sleep": { "life": "After a sleepless night it's hard to concentrate, you crave sweets and everything is irritating. What you learn in the evening is consolidated during sleep, which is why cramming all night before an exam often does more harm than good. Getting up at the same time, even at weekends, is the simplest way to sleep better." },
+  "stress": { "life": "Short-term stress before a deadline mobilises you: attention sharpens and energy rises. But when the tension doesn't let up for weeks, people get ill more often, sleep worse and remember less. Exercise, sleep, contact with others and a sense of control — even over a small part of the situation — all help." },
+  "emotion-theories": { "life": "You notice your fists are clenched and only then realise you're angry — sometimes the body “knows” first. After a run or a coffee, an ordinary annoyance can seem more serious: arousal from one source is easily attributed to another. Simply putting a feeling into words — “I'm irritated” — already helps to weaken it." },
+  "plasticity": { "life": "London taxi drivers who spend years learning the city have a larger rear part of the hippocampus; musicians show enlarged areas controlling the fingers. After a stroke people relearn to speak and walk because other brain regions take over lost functions. The brain changes according to what you do regularly." },
+  "brain-methods": { "life": "If you've ever had an EEG, you've seen electrodes on the scalp record the brain's “waves” of activity — that's how epilepsy is checked and sleep is studied. An MRI shows the brain's structure to within a millimetre. The colourful images of “the brain in love” in the news are statistics across many people, not a photo of a single thought." }
+});

@@ -135,3 +135,16 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "work-motivation": { "life": "A pay rise feels great for a couple of months and then becomes the new normal — it's a hygiene factor: without it you feel short-changed, but it doesn't inspire. A task you can see through to the end and show the result of, on the other hand, keeps you going for a long time. And if you work hard but don't believe anyone will notice, motivation drops — just as Vroom predicts." },
+  "burnout": { "life": "Someone who used to love their job starts thinking about every client with irritation, can't keep up and feels empty even after a holiday. It isn't a weakness of character: burnout grows out of chronic overload, unfairness and lack of control. Discussing the workload with a manager helps — not just “resting more”." },
+  "hawthorne": { "life": "When an inspection arrives or the boss sits down nearby, everyone suddenly works harder — and the pace drops back once they leave. So when you try out a new way of working, it's fairer to compare it with a team where nothing changed: otherwise the effect may come from the attention itself, not the innovation." },
+  "job-design": { "life": "A courier who sees thank-you reviews from customers in the app feels their work matters. Someone who takes a project from idea to launch is more engaged than someone doing one small piece of it. Even in a routine job you can “craft” the work: take on a task you enjoy or help newcomers." },
+  "teams": { "life": "A new team starts out polite, then come the arguments about who's in charge and how to work — and only after that do rules and teamwork settle in. If everyone is clashing in the first weeks of a project, it isn't necessarily a failure: the team is going through the “storming” stage. Agreeing on goals and roles out loud helps." },
+  "psychological-safety": { "life": "A newcomer is afraid to ask how to use the system and spends a week doing the work wrong. In a team where the manager says “I don't know — let's figure it out” and thanks people for questions, such mistakes are caught on day one. Safety doesn't mean everyone agrees with everything — it's the freedom to talk about problems." },
+  "leadership": { "life": "A manager who micromanages and shouts gets work done only while standing over people. One who explains the goal, trusts people and helps them grow gets people who make an effort even without supervision. A youth-team coach whom the kids listen to because they believe in each of them is an example of a transformational leader." },
+  "human-error": { "life": "Mixing up similar “Delete” and “Save” buttons placed side by side is not only the user's error but the designer's. A checklist before a trip (“passport, tickets, charger”) and an app's “Are you sure?” prompt follow the same safety logic: guard against errors with the system rather than relying on attentiveness." },
+  "selection": { "life": "You liked a candidate in the interview because you support the same football team — which says nothing about their work. It's better to ask everyone the same questions about real tasks (“tell me how you handled a conflict with a client”) and rate the answers on the same scale. A test task that resembles the actual job also predicts success well." }
+});

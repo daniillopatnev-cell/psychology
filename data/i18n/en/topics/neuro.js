@@ -105,3 +105,14 @@ PSY.text('en', 'topics', {
     ]
   }
 });
+
+/* «В жизни» — пример из повседневности */
+PSY.text('en', 'topics', {
+  "luria-blocks": { "life": "First thing in the morning, before coffee, it's hard to focus — the first block, which keeps the brain alert, isn't fully “on”. You hear and see everything happening in the room thanks to the second block, which receives information. And making a plan for the day and sticking to it is the work of the third, the frontal block for programming and control." },
+  "aphasia": { "life": "If an elderly relative mixes up words after a stroke or struggles to find them while knowing what they want to say, it may be aphasia. It helps to use short sentences, give them time to answer and not finish their words for them. Sudden trouble with speech means calling an ambulance at once: with a stroke, minutes count." },
+  "agnosia": { "life": "That awkward moment when you meet an acquaintance out of context and can't place their face is a faint shadow of prosopagnosia. People with this condition have recognised others by voice, walk and hairstyle since childhood. Many go for years without realising they see faces differently from everyone else." },
+  "hm-amnesia": { "life": "You may not remember learning to ride a bike, but you can get on and ride easily: procedural memory is stored separately from memory for events. In the same way Henry Molaison got better at mirror drawing day by day, though each time he was sure he was doing it for the first time." },
+  "split-brain": { "life": "We often confidently explain our actions without knowing their real cause: “I picked this yoghurt because it's healthier,” when actually it was the packaging. Split-brain experiments showed that an “interpreter” in the left hemisphere readily invents such explanations after the fact." },
+  "executive-functions": { "life": "Following a recipe, making sure nothing burns and stopping scrolling your phone in time — that's all executive function: planning, working memory, inhibition and switching. These abilities take a long time to mature, into the early or mid-twenties, which is why teenagers benefit so much from external “scaffolding” — lists, timers and reminders." },
+  "neglect": { "life": "If an elderly relative eats food from only one half of the plate after a stroke or doesn't notice people on one side, it may be spatial neglect. At first it's safer to keep the phone and call button on the “good” side, while rehabilitation works the other way, training attention towards the neglected side — for example, with gentle reminders to turn the head that way." }
+});
