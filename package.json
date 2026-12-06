@@ -1,0 +1,13 @@
+{
+  "name": "pyatno-psychology",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Пятно — карта психологии: разделы, темы, авторы, словарь, тесты и книги на трёх языках, с аккаунтами.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test server/server.test.js",
+    "check": "node scripts/check-data.js"
+  }
+}
