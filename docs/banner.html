@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Исходник баннеров для README (docs/banner-*.webp) и превью ссылки (docs/social-preview.png).
+     Открыть файл в браузере и сделать скриншот 1280×400 (с ?social — 1280×640); ?dark — тёмный вариант. -->
+<html lang="ru"><head><meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #fafaf7; --ink: #111; --mute: #6b6b66; --line: #d9d8d2; }
+  .dark { --bg: #121211; --ink: #f1efe8; --mute: #9b9a94; --line: #34332f; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 400px; background: var(--bg); color: var(--ink); font-family: Geist, sans-serif; overflow: hidden; }
+  .social body, .social { height: 640px; }
+  .wrap { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 440px; align-items: center; padding: 0 70px 0 84px; }
+  .wrap::before { content: ''; position: absolute; inset: 22px; border: 1px solid var(--line); border-radius: 28px; pointer-events: none; }
+  .brand { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+  .brand img { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  .brand span { font: 400 24px/1 'Instrument Serif', serif; color: var(--mute); }
+  h1 { font: 400 100px/.95 'Instrument Serif', serif; letter-spacing: -2px; }
+  h1 i { color: var(--mute); }
+  p { margin-top: 12px; font-size: 19px; color: var(--mute); max-width: 620px; line-height: 1.45; }
+  .stats { display: flex; gap: 8px; margin-top: 20px; }
+  .stats b { font-weight: 500; color: var(--ink); }
+  .stats span { border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 14px; white-space: nowrap; color: var(--mute); }
+  .art { position: relative; height: 100%; }
+  .oval { position: absolute; left: 50%; top: 50%; width: 380px; height: 240px; transform: translate(-50%, -62%); border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; background: var(--bg); }
+  .oval img { width: 200px; margin-top: -34px; mix-blend-mode: multiply; }
+  .dark .oval img { filter: invert(1); mix-blend-mode: screen; }
+  .oval em { position: absolute; bottom: 30px; font: 400 36px/1 'Instrument Serif', serif; font-style: normal; }
+  .faces { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; }
+  .faces img { width: 50px; height: 50px; border-radius: 50%; border: 3px solid var(--bg); margin-left: -12px; filter: grayscale(1) contrast(1.05); }
+  .social .faces { bottom: 150px; } .social .oval { transform: translate(-50%, -66%); }
+</style></head>
+<body><div class="wrap">
+  <div>
+    <div class="brand"><img src="../assets/img/mindly-icon.webp" alt="" /><span>карта психологии</span></div>
+    <h1>Mindly<i>.</i></h1>
+    <p>Разделы, темы, авторы, словарь, тесты и книги — на одной карте. Бесплатно, без курсов и регистрации.</p>
+    <div class="stats"><span><b>13</b> разделов</span><span><b>109</b> тем</span><span><b>80</b> авторов</span><span><b>138</b> терминов</span><span><b>13</b> тестов</span><span>RU · UK · EN</span></div>
+  </div>
+  <div class="art">
+    <div class="oval"><img src="../assets/img/brain.webp" alt="" /><em>Психология</em></div>
+    <div class="faces">
+      <img src="../assets/img/authors/james.webp" /><img src="../assets/img/authors/pavlov.webp" /><img src="../assets/img/authors/freud.webp" /><img src="../assets/img/authors/vygotsky.webp" /><img src="../assets/img/authors/piaget.webp" /><img src="../assets/img/authors/maslow.webp" /><img src="../assets/img/authors/horney.webp" /><img src="../assets/img/authors/skinner.webp" />
+    </div>
+  </div>
+</div>
+<script>
+  if (/dark/.test(location.search)) document.documentElement.classList.add('dark');
+  if (/social/.test(location.search)) document.documentElement.classList.add('social');
+</script>
+</body></html>

@@ -1,6 +1,60 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.webp" />
+    <img src="docs/banner-light.webp" alt="Mindly — карта психологии" width="100%" />
+  </picture>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/%D1%82%D0%B5%D0%BC%D1%8B-109-111111?style=flat-square" alt="темы: 109" /> <img src="https://img.shields.io/badge/%D0%B0%D0%B2%D1%82%D0%BE%D1%80%D1%8B-80-111111?style=flat-square" alt="авторы: 80" /> <img src="https://img.shields.io/badge/%D1%82%D0%B5%D1%80%D0%BC%D0%B8%D0%BD%D1%8B-138-111111?style=flat-square" alt="термины: 138" /> <img src="https://img.shields.io/badge/%D1%82%D0%B5%D1%81%D1%82%D1%8B-13%20%C2%B7%2080%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D0%BE%D0%B2-111111?style=flat-square" alt="тесты: 13 · 80 вопросов" /> <img src="https://img.shields.io/badge/%D1%8F%D0%B7%D1%8B%D0%BA%D0%B8-RU%20%C2%B7%20UK%20%C2%B7%20EN-6b6b66?style=flat-square" alt="языки: RU · UK · EN" /> <img src="https://img.shields.io/badge/Node.js-22-3c873a?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js: 22" /> <img src="https://img.shields.io/badge/JavaScript-%D0%B1%D0%B5%D0%B7%20%D1%84%D1%80%D0%B5%D0%B9%D0%BC%D0%B2%D0%BE%D1%80%D0%BA%D0%BE%D0%B2-c9a400?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript: без фреймворков" /> <img src="https://img.shields.io/badge/Firebase-Hosting-dd2c00?style=flat-square&logo=firebase&logoColor=white" alt="Firebase: Hosting" />
+</p>
+
+<p align="center">
+  <a href="#как-это-выглядит">Скриншоты</a> ·
+  <a href="#что-внутри">Возможности</a> ·
+  <a href="#как-запустить">Запуск</a> ·
+  <a href="#публикация-на-firebase-hosting-google">Публикация</a> ·
+  <a href="#как-добавлять-контент">Как добавить тему</a> ·
+  <a href="#in-english">English</a>
+</p>
+
 # Mindly — карта психологии
 
-Бесплатный сайт для изучения психологии: интерактивная карта разделов, статьи по темам, авторы, словарь, тесты и книги со ссылками, где их читать. Три языка (русский, украинский, английский), светлая и тёмная тема, аккаунты с синхронизацией прогресса, собственные конспекты и два ассистента на выбор — кот Павлов и Тони, которых можно спросить о чём угодно из психологии.
+**Mindly** — бесплатный сайт для изучения психологии. Вместо курса — карта: от «Психологии» ветки расходятся к фундаментальным и прикладным разделам, в каждом — короткие статьи с примерами из жизни, авторы с портретами, термины, тест и книги, которые можно читать легально.
+
+- 🗺️ **Карта знаний** — 13 разделов и 109 тем, связанных между собой: соседние и похожие темы, авторы, термины.
+- 🧑‍🏫 **Люди, которые создали психологию** — 80 авторов от Аристотеля до наших дней, у 60 — портреты со свободной лицензией.
+- 📝 **Свои конспекты** — заметки к каждой теме, цитаты из статьи в один клик, выгрузка в Markdown и печать.
+- ✅ **Тесты и прогресс** — 13 тестов, отметки «прочитано», закладки, синхронизация через аккаунт.
+- 🐈 **Ассистенты** — кот Павлов и Тони отвечают на вопросы по базе сайта, а с ИИ — своими словами.
+- 🌗 **Три языка и тёмная тема**, удобная мобильная версия, работает даже без сервера.
+
+## Как это выглядит
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/map-light.webp" alt="Карта психологии" /><br /><sub><b>Карта.</b> Каждая ветка кликабельна.</sub></td>
+    <td width="50%"><img src="docs/screens/map-dark.webp" alt="Карта в тёмной теме" /><br /><sub><b>Тёмная тема.</b> Иллюстрации перерисовываются под фон.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screens/topic.webp" alt="Статья" /><br /><sub><b>Тема.</b> Текст, «В жизни», главное, авторы и термины.</sub></td>
+    <td><img src="docs/screens/author.webp" alt="Страница автора" /><br /><sub><b>Автор.</b> Портрет с подписью, идеи, темы, та же школа.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screens/notes.webp" alt="Конспекты" /><br /><sub><b>Конспекты.</b> Все заметки по разделам, поиск и выгрузка.</sub></td>
+    <td><img src="docs/screens/assistant-dark.webp" alt="Ассистент Тони" /><br /><sub><b>Ассистент.</b> Тони объясняет тему и даёт ссылку на статью.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screens/authors.webp" alt="Список авторов" /><br /><sub><b>Авторы.</b> Фильтр по школам и поиск.</sub></td>
+    <td><img src="docs/screens/test.webp" alt="Тест" /><br /><sub><b>Тесты.</b> Варианты перемешиваются, лучший результат сохраняется.</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screens/mobile-map.webp" alt="Карта на телефоне" width="30%" />&nbsp;
+  <img src="docs/screens/mobile-author.webp" alt="Автор на телефоне" width="30%" />&nbsp;
+  <img src="docs/screens/mobile-topic-dark.webp" alt="Тема на телефоне в тёмной теме" width="30%" />
+</p>
 
 ## Что внутри
 
@@ -151,6 +205,7 @@ server/server.test.js      тесты API
 scripts/check-data.js      проверка данных и переводов
 scripts/build-static.js    сборка статической версии в dist/
 firebase.json              настройки Firebase Hosting
+docs/                      баннеры и скриншоты для README (исходник баннера — docs/banner.html)
 .github/workflows/         автопубликация на Firebase
 ```
 
@@ -167,5 +222,13 @@ firebase.json              настройки Firebase Hosting
 - **Ответы ассистентов** — общие строки и реплики кота в разделе `cat` файла `ui.js`, реплики Тони — в разделе `don` (чего там нет, берётся из `cat`); намерения (приветствие, «с чего начать» и т. д.) — в `assets/js/cat.js`, инструкции для ИИ — в `data/assistants.js`.
 - **Портрет автора** — квадратный файл `assets/img/authors/<id>.webp` со свободной лицензией и запись `<id>: {by, license, licenseUrl, source}` в `data/photos.js` (`source` — страница файла на Commons).
 - **Новый язык** — добавить код в `PSY.languages` в `core.js`, создать `data/i18n/<код>/` по образцу и кнопку в `index.html`.
+
+## In English
+
+**Mindly** is a free, open map of psychology: 13 sections, 109 topics, 80 researchers (60 with freely licensed portraits from Wikimedia Commons), a 138-term glossary, 13 quizzes and 51 books linked to legal sources only. The interface and all content are available in Russian, Ukrainian and English, with light and dark themes. Readers can keep their own notes on every topic, track progress and bookmarks, and ask two assistant characters — Pavlov the cat and Tony — questions about psychology.
+
+Plain JavaScript with no front-end framework; an optional Node.js 22 server (built-in SQLite) adds accounts, note sync and AI answers via Claude. `npm run build` produces a static version for Firebase Hosting or any static host. See [Как запустить](#как-запустить) for commands.
+
+---
 
 Материалы носят образовательный характер и не заменяют консультацию специалиста.
